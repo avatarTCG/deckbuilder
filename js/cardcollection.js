@@ -284,7 +284,7 @@ function initializeTraitFilters() {
 function initializeTypeFilters() {
     typeFilters.replaceChildren();
 
-    ["STRIKE", "ALLY", "ADVANTAGE"].forEach(type => {
+    ["STRIKE", "ADVANTAGE", "ALLY"].forEach(type => {
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
 
