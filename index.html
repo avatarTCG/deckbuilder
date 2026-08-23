@@ -3,16 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose Your Character</title>
-    <link rel="stylesheet" href="characterselect.css">
+    <title>Avatar TCG Deckbuilder</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/cardcollection.css">
+    <link rel="stylesheet" href="css/characterselect.css">
+    <link rel="stylesheet" href="css/deckbuilder.css">
+    <link rel="stylesheet" href="css/deckmanager.css">
 </head>
 <body>
 <header>
     <h1>Choose Your Character</h1>
+
+    <nav id="main-navigation">
+        <button type="button" data-screen="deck-builder">Deck Building</button>
+        <button type="button" data-screen="deck-manager" hidden>Deck Management</button>
+        <button type="button" data-screen="card-collection" hidden>Card Collection</button>
+    </nav>
+
+    <div class="header-controls">
+        <div id="auth-container" class="auth-container">
+            <button id="login-button" type="button">Log In</button>
+        </div>
+    </div>
 </header>
-<main class="character-selection">
-    <div id="character-grid" class="character-grid"></div>
+
+<main id="deck-builder-screen" class="app-screen">
+    <div id="character-select-page" class="character-selection">
+        <div id="character-filter-row">
+            <div id="character-set-filter" class="filter-group">
+                <span class="filter-group-title">Set</span>
+                <div id="character-set-filters"></div>
+            </div>
+
+            <div id="character-collection-filter"></div>
+        </div>
+
+        <div id="character-grid" class="character-grid"></div>
+    </div>
+
+    <div id="deck-builder-page" class="deckbuilder-layout" hidden>
+        <section class="available-panel">
+            <h2>Available Cards</h2>
+
+            <div id="card-filters" class="card-filters">
+                <div id="type-filter-group" class="filter-group">
+                    <span class="filter-group-title">Type</span>
+                    <label>
+                        <input type="checkbox" name="card-type" value="STRIKE" checked>
+                        Strike
+                    </label>
+                    <label>
+                        <input type="checkbox" name="card-type" value="ADVANTAGE" checked>
+                        Advantage
+                    </label>
+                    <label>
+                        <input type="checkbox" name="card-type" value="ALLY" checked>
+                        Ally
+                    </label>
+                </div>
+
+                <div id="trait-filter-group" class="filter-group">
+                    <span class="filter-group-title">Trait</span>
+                    <div id="trait-filters"></div>
+                </div>
+
+                <div id="set-filter-group" class="filter-group">
+                    <span class="filter-group-title">Set</span>
+                    <div id="set-filters"></div>
+                </div>
+
+                <div id="active-decks-filter"></div>
+
+                <div id="collection-filter"></div>
+            </div>
+
+            <div id="available-cards" class="card-grid"></div>
+        </section>
+
+        <aside class="right-column">
+            <section class="info-panel">
+                <div class="info-panel-header">
+                    <div id = "deck-builder-info">
+                        <button id="deck-info-chamber-button" type="button" class="selected">Chamber</button>
+                        <button id="deck-info-info-button" type="button">Deck Info</button>
+                    </div>
+                    <div id="deck-builder-actions">
+                        <button id="new-deck-button" type="button">New Deck</button>
+                        <button id="save-deck-button" type="button">Save Deck</button>
+                    </div>
+                </div>
+                <div id="current-chamber" class="info-panel-view active">
+                    <div id="selected-chamber"></div>
+                    <div class="chamber-preview">
+                        <div>
+                            <img id="chamber-front">
+                        </div>
+                        <div>
+                            <img id="chamber-back">
+                        </div>
+                    </div>
+                </div>
+                <div id="deck-information" class="info-panel-view"></div>
+            </section>
+
+            <section class="deck-panel">
+                <h2 id="deck-title">Cards in Deck <span id="deck-header-card-count">0 / 60</span></h2>
+                <div id="deck-cards" class="card-grid"></div>
+            </section>
+        </aside>
+    </div>
 </main>
-<script src="characterselect.js"></script>
+
+<main id="deck-manager-screen" class="app-screen" hidden>
+    <section id="deck-manager-page" class="deck-manager-page">
+        <aside class="deck-manager-sidebar">
+            <h2>My Decks</h2>
+
+            <nav class="deck-manager-navigation">
+                <button type="button" data-deck-filter="all">
+                    All Decks
+                </button>
+
+                <button type="button" data-deck-filter="favorites">
+                    ★ Favorites
+                </button>
+
+                <button type="button" data-deck-filter="active">
+                    ● Active
+                </button>
+
+                <button type="button" data-deck-filter="inactive">
+                    ○ Inactive
+                </button>
+            </nav>
+
+            <section class="deck-manager-folders">
+                <h3>Folders</h3>
+
+                <div id="deck-folder-list">
+                    <!-- Folders rendered here -->
+                </div>
+
+                <button id="new-folder-button" type="button">
+                    + New Folder
+                </button>
+            </section>
+        </aside>
+
+        <section class="deck-manager-content">
+            <div class="deck-manager-header">
+                <h2 id="deck-manager-title">All Decks</h2>
+
+                <div class="deck-manager-header-actions">
+                    <button id="import-deck-button" type="button" class="deck-manager-primary-button">
+                        Import Deck
+                    </button>
+
+                    <input id="import-deck-file" type="file" accept=".json,application/json" hidden>
+                </div>
+            </div>
+
+            <div class="deck-manager-toolbar">
+                <input id="deck-search" type="search" placeholder="Search decks...">
+
+                <select id="deck-character-filter">
+                    <option value="">Character ▼</option>
+                </select>
+
+                <select id="deck-sort">
+                    <option value="name">Sort ▼</option>
+                    <option value="updated">Recently Updated</option>
+                </select>
+            </div>
+
+            <div id="deck-manager-list" class="deck-manager-list">
+                <p>Loading decks...</p>
+            </div>
+        </section>
+    </section>
+</main>
+
+<main id="card-collection-screen" class="app-screen" hidden>
+    <section class="card-collection-page">
+        <div class="card-collection-header">
+            <div class="card-collection-title-row">
+                <h2>Card Collection</h2>
+                <div id="card-collection-summary" class="card-collection-summary"></div>
+            </div>
+
+            <div class="card-collection-tabs" role="tablist" aria-label="Collection type">
+                <button type="button" class="card-collection-tab selected" data-collection-view="cards" role="tab" aria-selected="true">Cards</button>
+                <button type="button" class="card-collection-tab" data-collection-view="chambers" role="tab" aria-selected="false">Chambers</button>
+            </div>
+
+            <div class="card-collection-filters">
+                <div class="card-collection-filter-group">
+                    <span class="card-collection-filter-title">Ownership</span>
+                    <div id="collection-ownership-filters" class="card-collection-filter-options">
+                        <button type="button" class="selected" data-ownership-filter="all">All</button>
+                        <button type="button" data-ownership-filter="owned">Owned</button>
+                        <button type="button" data-ownership-filter="unowned">Unowned</button>
+                    </div>
+                </div>
+
+                <div class="card-collection-filter-group">
+                    <span class="card-collection-filter-title">Set</span>
+                    <div id="collection-set-filters" class="collection-set-filter-options"></div>
+                </div>
+
+                <div id="collection-type-filter-group" class="card-collection-filter-group">
+                    <span class="card-collection-filter-title">Type</span>
+                    <div id="collection-type-filters" class="card-collection-filter-options"></div>
+                </div>
+
+                <div id="collection-trait-filter-group" class="card-collection-filter-group">
+                    <span class="card-collection-filter-title">Trait</span>
+                    <div id="collection-trait-filters" class="card-collection-filter-options"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="card-collection-grid" class="card-collection-grid"></div>
+    </section>
+</main>
+
+<dialog id="auth-dialog" class="auth-dialog">
+    <form id="auth-form" method="dialog">
+        <h2 id="auth-title">Log In</h2>
+
+        <div id="auth-error" class="auth-error" hidden></div>
+
+        <div id="display-name-field" class="auth-field">
+            <label for="auth-display-name">Display Name</label>
+            <input
+                    id="auth-display-name"
+                    name="display-name"
+                    type="text"
+                    autocomplete="nickname"
+                    maxlength="50"
+            >
+        </div>
+
+        <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input
+                    id="auth-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+            >
+        </div>
+
+        <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input
+                    id="auth-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+            >
+        </div>
+
+        <div class="auth-actions">
+            <button id="auth-submit" type="submit">Log In</button>
+            <button id="auth-cancel" type="button">Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="app-notification" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/cardcollection.js"></script>
+<script type="module" src="js/characterselect.js"></script>
+<script type="module" src="js/deckbuilder.js"></script>
+<script type="module" src="js/deckmanager.js"></script>
 </body>
 </html>

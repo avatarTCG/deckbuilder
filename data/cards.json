@@ -1,4 +1,108 @@
 {
+    "ABK008": {
+        "cost": {
+            "r": 1,
+            "y": 1
+        },
+        "intercept": 5,
+        "name": "Boulder Roll",
+        "trait": "EARTH",
+        "force": 5,
+        "id": "ABK008",
+        "text": "Whenever your opponent charges one of his or her zones, Boulder Rush gets +1 Force.",
+        "type": "STRIKE",
+        "rarity": "R"
+    },
+    "ABK007": {
+        "cost": {
+            "g": 1,
+            "y": 2
+        },
+        "intercept": 7,
+        "name": "Water-Whirl",
+        "trait": "WATER",
+        "force": 1,
+        "id": "ABK007",
+        "text": "-3 Intercept >>> When you counterattack, charge any zone.",
+        "type": "STRIKE",
+        "rarity": "R"
+    },
+    "ABK006": {
+        "cost": {
+            "r": 1,
+            "g": 1,
+            "y": 1
+        },
+        "intercept": 6,
+        "name": "Taming the Flame",
+        "trait": "FIRE",
+        "force": 5,
+        "id": "ABK006",
+        "text": "Pitch >>> Each player eliminates one of his or her allies.",
+        "type": "STRIKE",
+        "rarity": "R"
+    },
+    "ABK005": {
+        "cost": {
+            "r": 1,
+            "g": 2,
+            "y": 1
+        },
+        "intercept": 5,
+        "name": "Juggle",
+        "trait": "AIR",
+        "force": 6,
+        "id": "ABK005",
+        "text": "When you counterattack, you may rearrange the allies in your ally spaces.",
+        "type": "STRIKE",
+        "rarity": "R"
+    },
+    "ABK004": {
+        "cost": {
+            "g": 2
+        },
+        "name": "In the Breach",
+        "trait": "BODY",
+        "id": "ABK004",
+        "text": "Your opponent cannot play advantages or allies in his or her green zone.",
+        "type": "ADVANTAGE",
+        "rarity": "R"
+    },
+    "ABK003": {
+        "cost": {
+            "r": 1
+        },
+        "name": "Racing With the Wind",
+        "trait": "SPIRIT",
+        "id": "ABK003",
+        "text": "Immediate - Add a green energy for each ally you have.",
+        "type": "ADVANTAGE",
+        "rarity": "R"
+    },
+    "ABK002": {
+        "cost": {
+            "g": 3
+        },
+        "subtype": "Firebender",
+        "name": "Azula",
+        "trait": "EVIL",
+        "id": "ABK002",
+        "text": "In Princess Azula's zone, your strikes have +1 Force while her zone is charged",
+        "type": "ALLY",
+        "rarity": "R"
+    },
+    "ABK001": {
+        "cost": {
+            "y": 1
+        },
+        "subtype": "Earthbender",
+        "name": "Toph",
+        "trait": "GOOD",
+        "id": "ABK001",
+        "text": "Uncharge one of your other zones >>> When you counterattack from Toph's Zone, charge her zone.",
+        "type": "ALLY",
+        "rarity": "R"
+    },
     "AME034": {
         "cost": {
             "r": 1,
@@ -8,9 +112,9 @@
         "name": "Spinning Tempest",
         "trait": "FOX",
         "force": 3,
+        "id": "AME034",
         "text": "-3 Intercept >>> When you counterattack, move one of your yellow energy to your red zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME155": {
@@ -22,9 +126,9 @@
         "name": "Ember Shot",
         "trait": "FIRE",
         "force": 6,
+        "id": "AME155",
         "text": "When you counterattack, charge this zone.\n\nPitch >>> Charge this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME035": {
@@ -36,9 +140,9 @@
         "name": "Swirling Flames",
         "trait": "FOX",
         "force": 6,
+        "id": "AME035",
         "text": "Red >>> +2 Intercept. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME156": {
@@ -49,9 +153,9 @@
         "name": "Fire Sweep",
         "trait": "FIRE",
         "force": 3,
+        "id": "AME156",
         "text": "Pitch >>> Eliminate up to two green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME036": {
@@ -62,9 +166,9 @@
         "name": "Teeth of the Dragon",
         "trait": "FOX",
         "force": 1,
+        "id": "AME036",
         "text": "When you counterattack, look at the top two cards of your deck. Put one on the top of your deck and the other into your discard pile.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME157": {
@@ -75,9 +179,9 @@
         "name": "Kindle",
         "trait": "FIRE",
         "force": 4,
+        "id": "AME157",
         "text": "Pitch >>> Charge this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME037": {
@@ -90,9 +194,9 @@
         "name": "Terra Break",
         "trait": "FOX",
         "force": 6,
+        "id": "AME037",
         "text": "-2 Intercept >>> While your opponent is defending, his or her zones cannot be charged.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME158": {
@@ -103,9 +207,9 @@
         "name": "Twin Fire Daggers",
         "trait": "FIRE",
         "force": 2,
+        "id": "AME158",
         "text": "Green, Pitch >>> Your opponent eliminates one of his or her allies.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME038": {
@@ -117,9 +221,9 @@
         "name": "Tongue of the Dragon",
         "trait": "FOX",
         "force": 4,
+        "id": "AME038",
         "text": "When you counterattack, look at the top two cards of your deck. Put one on the top of your deck and the other into your discard pile.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME159": {
@@ -130,9 +234,9 @@
         "name": "Warship Barrage",
         "trait": "FIRE",
         "force": 4,
+        "id": "AME159",
         "text": "When you counterattack, your opponent eliminates one of his or her allies.\n\nGreen, Pitch >>> Your opponent eliminates one of his or her allies.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME039": {
@@ -144,9 +248,9 @@
         "name": "Water Lasso",
         "trait": "FOX",
         "force": 4,
+        "id": "AME039",
         "text": "Your opponent cannot play signature moves.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME150": {
@@ -159,9 +263,9 @@
         "name": "Granite Block",
         "trait": "EARTH",
         "force": 5,
+        "id": "AME150",
         "text": "When your opponent counterattacks from a zone, uncharge that zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME030": {
@@ -173,9 +277,9 @@
         "name": "Howling Squall",
         "trait": "FOX",
         "force": 7,
+        "id": "AME030",
         "text": "Whenever your opponent focuses, Howling Squall gets -1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME151": {
@@ -188,9 +292,9 @@
         "name": "Ground Breaker",
         "trait": "EARTH",
         "force": 2,
+        "id": "AME151",
         "text": "When your opponent counterattacks from a zone, uncharge that zone, eliminate an ally in that zone, and eliminate an energy in that zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME031": {
@@ -201,9 +305,9 @@
         "name": "Howling Wind",
         "trait": "FOX",
         "force": 5,
+        "id": "AME031",
         "text": "Whenever your opponent focuses, Howling Wind gets -1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME152": {
@@ -214,9 +318,9 @@
         "name": "Quarry Crush",
         "trait": "EARTH",
         "force": 5,
+        "id": "AME152",
         "text": "Reflip: Green\n\nWhenever your opponent focuses, Quarry Crush gets +1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME032": {
@@ -229,9 +333,9 @@
         "name": "Nimbus Churn",
         "trait": "FOX",
         "force": 5,
+        "id": "AME032",
         "text": "-4 Intercept >>> When you counterattack, move an ally to the top of its owners deck.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME153": {
@@ -242,9 +346,9 @@
         "name": "Seismic Spring",
         "trait": "EARTH",
         "force": 4,
+        "id": "AME153",
         "text": "When your opponent counterattacks from a zone, eliminate an energy in that zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME033": {
@@ -256,9 +360,9 @@
         "name": "Rocky Road",
         "trait": "FOX",
         "force": 5,
+        "id": "AME033",
         "text": "When you counterattack, you may move an ally to the top of its owners deck.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME154": {
@@ -270,9 +374,9 @@
         "name": "Corona Punch",
         "trait": "FIRE",
         "force": 6,
+        "id": "AME154",
         "text": "When you counterattack, you may eliminate a yellow energy.\n\nPitch >>> Eliminate a yellow energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME045": {
@@ -284,12 +388,13 @@
         "name": "Double Crest",
         "trait": "LION",
         "force": 3,
+        "id": "AME045",
         "text": "For each ally you have, Double Crest has +1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME166": {
+        "character": "Aang",
         "cost": {
             "r": 3
         },
@@ -297,11 +402,10 @@
         "name": "The Avatar Awakens",
         "trait": "ZENEMENTAL",
         "force": 8,
+        "id": "AME166",
         "text": "Exclusive-Aang",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Aang"
+        "rarity": "R"
     },
     "AME046": {
         "cost": {
@@ -311,25 +415,23 @@
         "name": "Hurricane Vault",
         "trait": "LION",
         "force": 5,
+        "id": "AME046",
         "text": "Your opponent skips defending in his or her green zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME167": {
+        "character": "Katara",
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Big Brother",
         "name": "Sokka",
         "trait": "ZENEMENTAL",
-        "force": 0,
+        "id": "AME167",
         "text": "Exclusive-Katara\n\nUncharge Sokkas zone >>> If you have a strike in Sokkas zone, choose one: That strike gets +1 Intercept; or that strike gets +1 Force. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Big Brother",
-        "character": "Katara"
+        "rarity": "R"
     },
     "AME047": {
         "cost": {
@@ -339,26 +441,24 @@
         "name": "Just Desserts",
         "trait": "LION",
         "force": 1,
+        "id": "AME047",
         "text": "When you counterattack from a charged zone, add a green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME168": {
+        "character": "Bumi",
         "cost": {
             "r": 1,
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Bumi's Pet",
         "name": "Flopsie",
         "trait": "ZENEMENTAL",
-        "force": 0,
+        "id": "AME168",
         "text": "Exclusive-King Bumi\n\nIn Flopsies zone, your strikes have -1 Intercept and +2 Force.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Bumi's Pet",
-        "character": "Bumi"
+        "rarity": "R"
     },
     "AME048": {
         "cost": {
@@ -370,25 +470,23 @@
         "name": "Million Gallon Attack",
         "trait": "LION",
         "force": 6,
+        "id": "AME048",
         "text": "-2 Intercept >>> When you counterattack, charge this zone. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME169": {
+        "character": "Jojo",
         "cost": {
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
         "name": "The Kissing Bandit",
         "trait": "ZENEMENTAL",
-        "force": 0,
+        "id": "AME169",
         "text": "Exclusive-Jojo\n\nWhen you counterattack from a zone, add an energy to that zone and eliminate one of your opponents energy of the same color.",
         "type": "ADVANTAGE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Jojo"
+        "rarity": "R"
     },
     "AME049": {
         "cost": {
@@ -398,10 +496,35 @@
         "name": "Mischievous Downpour",
         "trait": "LION",
         "force": 4,
+        "id": "AME049",
         "text": "Reflip: Green\n\nWhen you counterattack, charge this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
+    },
+    "APR001": {
+        "cost": {
+            "y": 1
+        },
+        "name": "Appa's Wild Ride",
+        "trait": "NONE",
+        "id": "APR001",
+        "text": "Immediate - You may rearrange your allies.",
+        "type": "ADVANTAGE",
+        "rarity": "R"
+    },
+    "APR002": {
+        "cost": {
+            "r": 1,
+            "y": 1
+        },
+        "intercept": 5,
+        "name": "Sokka's Mettle",
+        "trait": "NONE",
+        "force": 5,
+        "id": "APR002",
+        "text": "While this zone is charged, Sokka's Mettle has +1 Intercept and +1 Force.",
+        "type": "STRIKE",
+        "rarity": "R"
     },
     "AME160": {
         "cost": {
@@ -411,9 +534,9 @@
         "name": "Bubble Burst",
         "trait": "WATER",
         "force": 4,
+        "id": "AME160",
         "text": "-1 Intercept >>> +1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME040": {
@@ -424,9 +547,9 @@
         "name": "Wind on the Waves",
         "trait": "FOX",
         "force": 4,
+        "id": "AME040",
         "text": "When you counterattack, you may move one of your green energy to your yellow zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME161": {
@@ -438,9 +561,9 @@
         "name": "Clutches of the Deep",
         "trait": "WATER",
         "force": 0,
+        "id": "AME161",
         "text": "-1 Intercept >>> +1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME041": {
@@ -451,9 +574,9 @@
         "name": "Bitter Batter",
         "trait": "LION",
         "force": 3,
+        "id": "AME041",
         "text": "When you counterattack from a charged zone, add a green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME162": {
@@ -465,9 +588,9 @@
         "name": "Flash Flood",
         "trait": "WATER",
         "force": 4,
+        "id": "AME162",
         "text": "When you counterattack from a charged zone, you may charge any zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME042": {
@@ -479,9 +602,9 @@
         "name": "Blowback",
         "trait": "LION",
         "force": 5,
+        "id": "AME042",
         "text": "Your opponent skips defending in his or her green zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME163": {
@@ -493,9 +616,9 @@
         "name": "Ice Blooms",
         "trait": "WATER",
         "force": 4,
+        "id": "AME163",
         "text": "Red >>> When you counterattack, charge any zone. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME043": {
@@ -508,9 +631,9 @@
         "name": "Creeping Crystal",
         "trait": "LION",
         "force": 6,
+        "id": "AME043",
         "text": "-4 Intercept >>> When you counterattack, your opponent moves one of his or her allies to one of your empty ally spaces.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME164": {
@@ -522,9 +645,9 @@
         "name": "Single Water Whip",
         "trait": "WATER",
         "force": 5,
+        "id": "AME164",
         "text": "Uncharge this zone >>> When you counterattack, charge any zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME044": {
@@ -536,9 +659,9 @@
         "name": "Dancing Mists",
         "trait": "LION",
         "force": 6,
+        "id": "AME044",
         "text": "While this zone is charged, Dancing Mists has +2 Intercept.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME165": {
@@ -551,35 +674,31 @@
         "name": "Tidal Wave",
         "trait": "WATER",
         "force": 7,
+        "id": "AME165",
         "text": "-3 Intercept >>> When you counterattack, charge any zone. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME090": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Ward Off",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME090",
         "text": "While your opponent is defending, your zones cannot be uncharged, and your allies cannot be moved or eliminated.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME091": {
         "cost": {
             "g": 3
         },
-        "intercept": 0,
         "name": "Charisma",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME091",
         "text": "Immediate - Your opponent moves one of his or her allies to one of your empty ally spaces.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME009": {
@@ -590,6 +709,7 @@
         "name": "Flare",
         "trait": "BULL",
         "force": 3,
+        "id": "AME009",
         "text": "When you counterattack, you may eliminate a green energy.",
         "type": "STRIKE",
         "fluff": "A guttering flame is misery to any Firebender",
@@ -603,6 +723,7 @@
         "name": "Jagged Ground",
         "trait": "BULL",
         "force": 2,
+        "id": "AME012",
         "text": "Red >>> Choose one: Jagged Ground gets +2 Intercept; or Jagged Ground gets +2 Force.",
         "type": "STRIKE",
         "fluff": "When you're fighting an Earthbender, there's no such thing as a \"level playing field.\"",
@@ -612,15 +733,13 @@
         "cost": {
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Hardened Troops",
         "name": "Fire Nation Elite",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME133",
         "text": "When you counterattack from Fire Nation Elites zone, your opponent turns the top card of his or her deck face up. You may have your opponent put that card into his or her discard pile.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Hardened Troops"
+        "rarity": "U"
     },
     "AME013": {
         "cost": {
@@ -630,6 +749,7 @@
         "name": "Quicksand",
         "trait": "BULL",
         "force": 4,
+        "id": "AME013",
         "text": "Reflip: Green\n\nWhenever your opponent focuses, he or she eliminates one of his or her green energy.",
         "type": "STRIKE",
         "fluff": "King Bumi has a \"soft spot\" for this particular technique.",
@@ -639,15 +759,13 @@
         "cost": {
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Cruel Trickster",
         "name": "Kinto",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME134",
         "text": "When you counterattack from Kintos zone, you may eliminate one of your allies. If you do, your opponent uncharges one of his or her zones.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Cruel Trickster"
+        "rarity": "R"
     },
     "AME014": {
         "cost": {
@@ -658,6 +776,7 @@
         "name": "Rock the House",
         "trait": "BULL",
         "force": 3,
+        "id": "AME014",
         "text": "Whenever your opponent focuses, he or she eliminates one of his or her green energy.",
         "type": "STRIKE",
         "fluff": "\"What do you mean 'We're safer in here'?!\" - Mu Ki, Fire Nation Soldier",
@@ -667,15 +786,13 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Breaker of Spirits",
         "name": "Prison Warden",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME135",
         "text": "Red >>> When you counterattack from Prison Wardens zone, your opponent eliminates one of his or her allies. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Breaker of Spirits"
+        "rarity": "C"
     },
     "AME015": {
         "cost": {
@@ -687,24 +804,22 @@
         "name": "Scorching Phoenix",
         "trait": "BULL",
         "force": 6,
+        "id": "AME015",
         "text": "-4 Intercept >>> When you counterattack, eliminate all of your opponents green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME136": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Loyal Firebenders",
         "name": "Zhaos Guard",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME136",
         "text": "Green >>> When you counterattack from Zhaos Guards zone, eliminate Zhaos Guard and up to two green energy. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Loyal Firebenders"
+        "rarity": "C"
     },
     "AME016": {
         "cost": {
@@ -715,24 +830,22 @@
         "name": "Searing Cage",
         "trait": "BULL",
         "force": 2,
+        "id": "AME016",
         "text": "When you counterattack, your opponent eliminates one of his or her allies.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME137": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Unfortunate Bystander",
         "name": "Cabbage Merchant",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME137",
         "text": "When you counterattack from Cabbage Merchants zone, you may eliminate Cabbage Merchant. If you do, add a green energy.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Unfortunate Bystander"
+        "rarity": "U"
     },
     "AME017": {
         "cost": {
@@ -744,24 +857,22 @@
         "name": "Stoke the Flames",
         "trait": "BULL",
         "force": 4,
+        "id": "AME017",
         "text": "Eliminate one of your allies >>> When you counterattack, eliminate up to two green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME138": {
         "cost": {
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Pathfinder",
         "name": "Canyon Guide",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME138",
         "text": "Whenever you flip a card in Canyon Guides zone, your opponent turns the top card of his or her deck face up.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Pathfinder"
+        "rarity": "U"
     },
     "AME018": {
         "cost": {
@@ -771,24 +882,22 @@
         "name": "Tectonic Shift",
         "trait": "BULL",
         "force": 6,
+        "id": "AME018",
         "text": "When you counterattack, you may eliminate up to two green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME139": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
+        "subtype": "Children of Jin Wei",
         "name": "Gan Jin Tribe",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME139",
         "text": "Green >>> In Gan Jin Tribes zone, your strikes have +1 Intercept. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Children of Jin Wei"
+        "rarity": "C"
     },
     "AME019": {
         "cost": {
@@ -799,102 +908,88 @@
         "name": "Titanic Fireball",
         "trait": "BULL",
         "force": 5,
+        "id": "AME019",
         "text": "Eliminate one of your allies >>> When you counterattack, your opponent eliminates one of his or her allies. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME092": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Contemplate",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME092",
         "text": "Immediate - Look at the top two cards of your deck. Put them back in any order.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME093": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Incinerate",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME093",
         "text": "Immediate - Your opponent turns the top card of his or her deck face up. You may have your opponent put that card into his or her discard pile.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME094": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Meditate",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME094",
         "text": "Immediate - Look at the top three cards of your deck. Put them back in any order.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME095": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Pai Sho Mastery",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME095",
         "text": "While Pai Sho Mastery is in your advantage area, your cards have \"Reflip: Eliminate Pai Sho Mastery.\"",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME096": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Run the Blockade",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME096",
         "text": "Immediate - You may move any players ally to one of that players empty ally spaces.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME097": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Sculpted Flame",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME097",
         "text": "As you play Sculpted Flame, choose one: Your strikes have +1 Intercept and -1 Force; or your strikes have -1 Intercept and +1 Force.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME130": {
         "cost": {
             "r": 1
         },
-        "intercept": 0,
+        "subtype": "Zuko's Mentor",
         "name": "Uncle Iroh",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME130",
         "text": "Whenever you would flip a card in Uncle Irohs zone, you may first look at the top two cards of your deck. If you do, put them back in any order.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Zuko's Mentor"
+        "rarity": "R"
     },
     "AME010": {
         "cost": {
@@ -906,6 +1001,7 @@
         "name": "Flying Fire Fist",
         "trait": "BULL",
         "force": 7,
+        "id": "AME010",
         "text": "When you counterattack, you may eliminate up to two green energy.",
         "type": "STRIKE",
         "fluff": "As the brushfire swallows the autumn field, so did the Fire Nation move against the other nations",
@@ -915,13 +1011,11 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Training Scroll",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME098",
         "text": "Whenever you flip a card, turn the top card of your deck face up.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME131": {
@@ -929,15 +1023,13 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Bringer of Ill Winds",
         "name": "Afiko",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME131",
         "text": "When you counterattack from Afikos zone, you may eliminate one of your allies. If you do, your opponent charges one of your zones.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Bringer of Ill Winds"
+        "rarity": "R"
     },
     "AME011": {
         "cost": {
@@ -948,6 +1040,7 @@
         "name": "Gout of Flame",
         "trait": "BULL",
         "force": 3,
+        "id": "AME011",
         "text": "When you counterattack against a strike that has 3 Force or less, Gout of Flame gets +3 Force.",
         "type": "STRIKE",
         "fluff": "\"The powerless deserve no mercy, only contempt.\"",
@@ -957,13 +1050,11 @@
         "cost": {
             "y": 1
         },
-        "intercept": 0,
         "name": "Water Kata",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME099",
         "text": "When you counterattack, you may uncharge one of your zones. If you do, charge one of your zones.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME132": {
@@ -971,15 +1062,13 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Ambitious Leader",
         "name": "Commander Zhao",
         "trait": "EVIL",
-        "force": 0,
+        "id": "AME132",
         "text": "Your strikes in Commander Zhaos zone have +1 Force.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Ambitious Leader"
+        "rarity": "U"
     },
     "AME023": {
         "cost": {
@@ -989,9 +1078,9 @@
         "name": "Canyon Sprint",
         "trait": "FOX",
         "force": 5,
+        "id": "AME023",
         "text": "While your opponent is defending, his or her zones cannot be charged.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME144": {
@@ -1003,9 +1092,9 @@
         "name": "Dust Funnels",
         "trait": "AIR",
         "force": 5,
+        "id": "AME144",
         "text": "Move Dust Funnels down one zone >>> Add two green energy. (Use only while defending in your green or yellow zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME024": {
@@ -1016,9 +1105,9 @@
         "name": "Careening Koi",
         "trait": "FOX",
         "force": 4,
+        "id": "AME024",
         "text": "When you counterattack, you may move one of your yellow energy to your red zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME145": {
@@ -1029,9 +1118,9 @@
         "name": "Graceful Leap",
         "trait": "AIR",
         "force": 2,
+        "id": "AME145",
         "text": "Two Green >>> Move Graceful Leap up one zone. (Use only while defending in your yellow or red zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME025": {
@@ -1042,9 +1131,9 @@
         "name": "Frost Blade",
         "trait": "FOX",
         "force": 4,
+        "id": "AME025",
         "text": "Reflip: Green\n\nYour opponents strikes cost an additional yellow energy to play.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME146": {
@@ -1056,9 +1145,9 @@
         "name": "Open-Palm Pushback",
         "trait": "AIR",
         "force": 6,
+        "id": "AME146",
         "text": "Move Open-Palm Pushback to your red zone >>> Your opponent skips defending in his or her green zone. (Use only while defending in your green or yellow zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME026": {
@@ -1070,9 +1159,9 @@
         "name": "Frost Daggers",
         "trait": "FOX",
         "force": 1,
+        "id": "AME026",
         "text": "Your opponents strikes cost an additional yellow energy to play.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME147": {
@@ -1084,9 +1173,9 @@
         "name": "Zoom!",
         "trait": "AIR",
         "force": 6,
+        "id": "AME147",
         "text": "Two Green >>> Move Zoom! up one zone. (Use only while defending in your yellow or red zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME027": {
@@ -1098,9 +1187,9 @@
         "name": "Frost Spear",
         "trait": "FOX",
         "force": 5,
+        "id": "AME027",
         "text": "Your opponents strikes cost an additional yellow energy to play.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME148": {
@@ -1112,9 +1201,9 @@
         "name": "Boulder Smash",
         "trait": "EARTH",
         "force": 5,
+        "id": "AME148",
         "text": "Whenever your opponent focuses, Boulder Smash gets +1 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME028": {
@@ -1125,9 +1214,9 @@
         "name": "Gale Force",
         "trait": "FOX",
         "force": 6,
+        "id": "AME028",
         "text": "When you counterattack, you may move an ally to the top of its owners deck.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME149": {
@@ -1139,9 +1228,9 @@
         "name": "Choking Sand",
         "trait": "EARTH",
         "force": 6,
+        "id": "AME149",
         "text": "When your opponent counterattacks from a zone, eliminate an ally in that zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME029": {
@@ -1153,24 +1242,22 @@
         "name": "Howling Cyclone",
         "trait": "FOX",
         "force": 7,
+        "id": "AME029",
         "text": "Whenever your opponent focuses, Howling Cyclone gets -2 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME140": {
         "cost": {
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Mad Hermit",
         "name": "Herbalist",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME140",
         "text": "In Herbalists zone, your strikes have \"Reflip: Green.\"",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Mad Hermit"
+        "rarity": "U"
     },
     "AME020": {
         "cost": {
@@ -1182,24 +1269,22 @@
         "name": "Wildfire Arc",
         "trait": "BULL",
         "force": 6,
+        "id": "AME020",
         "text": "-4 Intercept >>> When you counterattack, your opponent eliminates one of his or her allies. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME141": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
+        "subtype": "Children of Wei Jin",
         "name": "Zhang Tribe",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME141",
         "text": "Green >>> In Zhang Tribes zone, your strikes have +1 Force. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Children of Wei Jin"
+        "rarity": "C"
     },
     "AME021": {
         "cost": {
@@ -1210,9 +1295,9 @@
         "name": "Blast Cushion",
         "trait": "FOX",
         "force": 1,
+        "id": "AME021",
         "text": "-1 Intercept >>> When you counterattack, move one of your green energy to your yellow zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME142": {
@@ -1224,9 +1309,9 @@
         "name": "Air Scooter",
         "trait": "AIR",
         "force": 5,
+        "id": "AME142",
         "text": "When you flip Air Scooter in a zone without an ally, you may move one of your allies to this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME022": {
@@ -1237,9 +1322,9 @@
         "name": "Breath of the Dragon",
         "trait": "FOX",
         "force": 6,
+        "id": "AME022",
         "text": "When you counterattack, look at the top two cards of your deck. Put one on the top of your deck and the other into your discard pile.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME143": {
@@ -1251,9 +1336,9 @@
         "name": "Chi Absorption",
         "trait": "AIR",
         "force": 1,
+        "id": "AME143",
         "text": "Move Chi Absorption down one zone >>> Add a yellow energy. (Use only while defending in your green or yellow zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME108": {
@@ -1261,26 +1346,22 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
         "name": "Head Over Heels",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME108",
         "text": "Reflip: Green\n\nImmediate - You may uncharge any zone.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME109": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Highway Robbery",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME109",
         "text": "When your opponent counterattacks from his or her green zone, you add two green energy.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME078": {
@@ -1293,22 +1374,19 @@
         "name": "Snapped Off",
         "trait": "NONE",
         "force": 4,
-        "text": "",
+        "id": "AME078",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME111": {
         "cost": {
             "r": 1
         },
-        "intercept": 0,
         "name": "Bonzu Pippinpaddle-Oppsokopolis III",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME111",
         "text": "Immediate - Your opponent uncharges one of his or her zones.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME079": {
@@ -1320,74 +1398,63 @@
         "name": "Tremor Trail",
         "trait": "NONE",
         "force": 6,
-        "text": "",
+        "id": "AME079",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME112": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Caution to the Wind",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME112",
         "text": "Your strikes have -1 Intercept and +1 Force.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME113": {
         "cost": {
             "y": 1
         },
-        "intercept": 0,
         "name": "Closed-Hand Form",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME113",
         "text": "Your strikes have +1 Force.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME114": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Lifesaver",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME114",
         "text": "Your strikes have +1 Intercept in your red zone.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME115": {
         "cost": {
             "y": 1
         },
-        "intercept": 0,
         "name": "Open-Hand Form",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME115",
         "text": "Your strikes have +1 Intercept.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME116": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Rokus Guidance",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME116",
         "text": "Immediate - Look at the top card of your deck. You may put it into your discard pile.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME117": {
@@ -1395,26 +1462,22 @@
             "g": 2,
             "y": 1
         },
-        "intercept": 0,
         "name": "Sustenance",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME117",
         "text": "Immediate - Add a red energy.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME118": {
         "cost": {
             "r": 1
         },
-        "intercept": 0,
         "name": "Take Them Away",
         "trait": "NONE",
-        "force": 0,
+        "id": "AME118",
         "text": "Immediate - Your opponent eliminates one of his or her allies.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME070": {
@@ -1426,9 +1489,8 @@
         "name": "Knuckle Sandwich",
         "trait": "NONE",
         "force": 4,
-        "text": "",
+        "id": "AME070",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME071": {
@@ -1439,9 +1501,9 @@
         "name": "Kyoshi Backhand",
         "trait": "NONE",
         "force": 4,
+        "id": "AME071",
         "text": "When you counterattack, your opponent eliminates one of his or her energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME072": {
@@ -1453,9 +1515,9 @@
         "name": "Kyoshi Fan Parry",
         "trait": "NONE",
         "force": 2,
+        "id": "AME072",
         "text": "Reflip: Green (You may pay a green energy to discard this card and flip a new one in this zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME073": {
@@ -1466,9 +1528,9 @@
         "name": "Kyoshi Fan Throw",
         "trait": "NONE",
         "force": 4,
+        "id": "AME073",
         "text": "When you counterattack, you may move one of your green energy to your yellow zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME074": {
@@ -1479,9 +1541,9 @@
         "name": "Kyoshi Pride",
         "trait": "NONE",
         "force": 5,
+        "id": "AME074",
         "text": "Reflip: Green (You may pay a green energy to discard this card and flip a new one in this zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME075": {
@@ -1492,9 +1554,9 @@
         "name": "Pummel",
         "trait": "NONE",
         "force": 4,
+        "id": "AME075",
         "text": "Green >>> +1 Intercept. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME076": {
@@ -1505,9 +1567,9 @@
         "name": "Seize the Moment",
         "trait": "NONE",
         "force": 6,
+        "id": "AME076",
         "text": "Reflip: Green (You may pay a green energy to discard this card and flip a new one in this zone.)",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME077": {
@@ -1518,22 +1580,19 @@
         "name": "Skewer",
         "trait": "NONE",
         "force": 6,
-        "text": "",
+        "id": "AME077",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME110": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Volcanic Fountain",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME110",
         "text": "Immediate - You may eliminate an energy in this zone. If you do, eliminate one of your opponents energy of the same color.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME080": {
@@ -1545,24 +1604,21 @@
         "name": "Will of the Warrior",
         "trait": "NONE",
         "force": 7,
-        "text": "",
+        "id": "AME080",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME119": {
         "cost": {
             "r": 1
         },
-        "intercept": 0,
+        "subtype": "The Last Airbender",
         "name": "Aang",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME119",
         "text": "In Aangs zone, your strikes have +1 Intercept.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "The Last Airbender"
+        "rarity": "U"
     },
     "AME001": {
         "cost": {
@@ -1573,6 +1629,7 @@
         "name": "Blazing Axe Kick",
         "trait": "BULL",
         "force": 3,
+        "id": "AME001",
         "text": "When you counterattack against a strike that has 3 Force or less, Blazing Axe Kick gets +3 Force.",
         "type": "STRIKE",
         "fluff": "\"Show me weakness, and your reward shall be pain.\"",
@@ -1582,28 +1639,24 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Take the High Ground",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME089",
         "text": "Your strikes have +1 Force while in one of your charged zones.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME122": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
+        "subtype": "Ruler of Omashu",
         "name": "King Bumi",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME122",
         "text": "In King Bumis zone, your strikes have \"Whenever your opponent focuses, this strike gets +1 Force while its in King Bumis zone.\"",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Ruler of Omashu"
+        "rarity": "U"
     },
     "AME002": {
         "cost": {
@@ -1614,24 +1667,22 @@
         "name": "Boiling Point",
         "trait": "BULL",
         "force": 3,
+        "id": "AME002",
         "text": "When you counterattack against a strike that has 3 Force or less, Boiling Point gets +3 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME123": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Hungry Lemur",
         "name": "Momo",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME123",
         "text": "When you counterattack from Momos zone, each player adds a green energy.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Hungry Lemur"
+        "rarity": "C"
     },
     "AME003": {
         "cost": {
@@ -1642,6 +1693,7 @@
         "name": "Burning Blade",
         "trait": "BULL",
         "force": 3,
+        "id": "AME003",
         "text": "When you counterattack, your opponent uncharges one of his or her zones.",
         "type": "STRIKE",
         "fluff": "Zuko's fury is the blade, his heart the scabbard",
@@ -1651,15 +1703,13 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Aang's Mentor",
         "name": "Monk Gyatso",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME124",
         "text": "Whenever you flip a card in Monk Gyatso's zone, turn the top card of your deck face up.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Aang's Mentor"
+        "rarity": "C"
     },
     "AME004": {
         "cost": {
@@ -1671,6 +1721,7 @@
         "name": "Burning Disc",
         "trait": "BULL",
         "force": 6,
+        "id": "AME004",
         "text": "When you counterattack, your opponent uncharges one of his or her zones.",
         "type": "STRIKE",
         "fluff": "A fireball flattened by rage - hard to control, but even harder to defend against",
@@ -1680,15 +1731,13 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Ruthless Rebel",
         "name": "Jet",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME125",
         "text": "When you counterattack from Jets zone, each player eliminates one of his or her allies.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Ruthless Rebel"
+        "rarity": "U"
     },
     "AME005": {
         "cost": {
@@ -1699,24 +1748,22 @@
         "name": "Burning Lash",
         "trait": "BULL",
         "force": 4,
+        "id": "AME005",
         "text": "-4 Intercept >>> When you counterattack, your opponent uncharges one of his or her zones.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME126": {
         "cost": {
             "y": 2
         },
-        "intercept": 0,
+        "subtype": "The Kissing Bandit",
         "name": "Jojo",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME126",
         "text": "Reflip: Green\n\nWhen you counterattack from Jojos zone, eliminate one of your opponents green energy, and you add a green energy.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "The Kissing Bandit"
+        "rarity": "R"
     },
     "AME006": {
         "cost": {
@@ -1726,6 +1773,7 @@
         "name": "Doublefoot Dropkick",
         "trait": "BULL",
         "force": 1,
+        "id": "AME006",
         "text": "Yellow >>> +4 Force. Use only once.",
         "type": "STRIKE",
         "fluff": "At 112 years old, King Bumi is stronger than most benders a quarter his age",
@@ -1735,15 +1783,13 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Reclusive Orphan",
         "name": "Malu",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME127",
         "text": "Two Green >>> In Malus zone, your strikes have \"Your opponent skips defending in his or her green zone.\"",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "U",
-        "subtype": "Reclusive Orphan"
+        "rarity": "U"
     },
     "AME007": {
         "cost": {
@@ -1753,24 +1799,22 @@
         "name": "Eye of Ozai",
         "trait": "BULL",
         "force": 6,
+        "id": "AME007",
         "text": "Eliminate one of your allies >>> +1 Intercept. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME128": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Shady Trader",
         "name": "Pirate Captain",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME128",
         "text": "When you counterattack from Pirate Captains zone, look at the top card of your deck. You may put it into your discard pile.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Shady Trader"
+        "rarity": "C"
     },
     "AME008": {
         "cost": {
@@ -1780,6 +1824,7 @@
         "name": "Fetch!",
         "trait": "BULL",
         "force": 4,
+        "id": "AME008",
         "text": "When you counterattack, you may eliminate a green energy.",
         "type": "STRIKE",
         "fluff": "\"It seems I've lost my pet Flopsie. Bring him to me!\"",
@@ -1789,53 +1834,45 @@
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Exile",
         "name": "Prince Zuko",
         "trait": "SHADOW",
-        "force": 0,
+        "id": "AME129",
         "text": "Eliminate an energy in Prince Zukos zone >>> When you counterattack from Prince Zukos zone, eliminate an energy of the same color. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "C",
-        "subtype": "Exile"
+        "rarity": "C"
     },
     "AME081": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Churning Stomachs",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME081",
         "text": "Your opponents strikes cost an additional yellow energy to play.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME082": {
         "cost": {
             "r": 1
         },
-        "intercept": 0,
         "name": "Crystal Rampart",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME082",
         "text": "Your strikes have +2 Intercept.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME083": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Dive for Cover",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME083",
         "text": "Your strikes have +1 Intercept while in one of your charged zones.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME084": {
@@ -1843,52 +1880,44 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
         "name": "Flopsie Flop",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME084",
         "text": "Your opponent cannot focus or pitch.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME085": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Immobilize",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME085",
         "text": "While your opponent is defending, his or her zones cannot be charged.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME086": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Misdirection",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME086",
         "text": "Your opponent skips defending in his or her green zone.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME087": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Riding the Crest",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME087",
         "text": "While your opponent is defending in his or her green zone, your strikes have +2 Force.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME120": {
@@ -1896,42 +1925,36 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
+        "subtype": "Flying Bison",
         "name": "Appa",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME120",
         "text": "Whenever you flip a card in Appas zone, you may swap Appa with an ally in one of your other zones.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Flying Bison"
+        "rarity": "R"
     },
     "AME088": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Stand Firm",
         "trait": "BODY",
-        "force": 0,
+        "id": "AME088",
         "text": "Your strikes have +1 Intercept and +1 Force while in one of your charged zones.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME121": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
+        "subtype": "Waterbender in Training",
         "name": "Katara",
         "trait": "GOOD",
-        "force": 0,
+        "id": "AME121",
         "text": "Yellow >>> When you counterattack from Kataras zone, charge this zone. Use only once per turn.",
         "type": "ALLY",
-        "fluff": "",
-        "rarity": "R",
-        "subtype": "Waterbender in Training"
+        "rarity": "R"
     },
     "AME056": {
         "cost": {
@@ -1942,9 +1965,9 @@
         "name": "Tandem Attack",
         "trait": "LION",
         "force": 4,
+        "id": "AME056",
         "text": "While you have an ally in this zone, Tandem Attack has +2 Force.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME057": {
@@ -1955,9 +1978,9 @@
         "name": "Wall of Water",
         "trait": "LION",
         "force": 1,
+        "id": "AME057",
         "text": "-2 Intercept >>> When you counterattack from a charged zone, add a yellow energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME058": {
@@ -1968,9 +1991,9 @@
         "name": "Whirling Debris",
         "trait": "LION",
         "force": 4,
+        "id": "AME058",
         "text": "Two Red >>> +3 Intercept and +3 Force. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME059": {
@@ -1981,12 +2004,13 @@
         "name": "Windmill Barrier",
         "trait": "LION",
         "force": 5,
+        "id": "AME059",
         "text": "While your opponent is defending, your zones cannot be uncharged.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME170": {
+        "character": "Malu",
         "cost": {
             "g": 1
         },
@@ -1994,11 +2018,10 @@
         "name": "Strata Breaker",
         "trait": "ZENEMENTAL",
         "force": 3,
+        "id": "AME170",
         "text": "Exclusive-Malu\n\nYour opponent skips defending in his or her green and yellow zones.",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Malu"
+        "rarity": "R"
     },
     "AME050": {
         "cost": {
@@ -2008,12 +2031,13 @@
         "name": "Sea Sphere",
         "trait": "LION",
         "force": 5,
+        "id": "AME050",
         "text": "When you counterattack, charge this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME171": {
+        "character": "Zuko",
         "cost": {
             "r": 1,
             "g": 1,
@@ -2023,11 +2047,10 @@
         "name": "Tail of the Comet",
         "trait": "ZENEMENTAL",
         "force": 5,
+        "id": "AME171",
         "text": "Exclusive-Prince Zuko\n\nWhen you counterattack, you may eliminate an energy.",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Zuko"
+        "rarity": "R"
     },
     "AME051": {
         "cost": {
@@ -2038,12 +2061,13 @@
         "name": "Snowball Smash",
         "trait": "LION",
         "force": 5,
+        "id": "AME051",
         "text": "When you counterattack, charge this zone.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME172": {
+        "character": "Iroh",
         "cost": {
             "g": 1,
             "y": 1
@@ -2052,11 +2076,10 @@
         "name": "Shocking Revelation",
         "trait": "ZENEMENTAL",
         "force": 4,
+        "id": "AME172",
         "text": "Exclusive-Uncle Iroh\n\nPitch >>> Look at the top three cards of your deck. Put one on the top of your deck and the rest into your discard pile.",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Iroh"
+        "rarity": "R"
     },
     "AME052": {
         "cost": {
@@ -2066,12 +2089,13 @@
         "name": "Stifling Breeze",
         "trait": "LION",
         "force": 4,
+        "id": "AME052",
         "text": "While your opponent is defending, your allies cannot be moved or eliminated.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME173": {
+        "character": "Afiko",
         "cost": {
             "g": 3
         },
@@ -2079,11 +2103,10 @@
         "name": "Hollow Soul Hurricane",
         "trait": "ZENEMENTAL",
         "force": 4,
+        "id": "AME173",
         "text": "Exclusive-Afiko\n\nTurn your Chamber Card from the back to the front >>> +3 Intercept and +3 Force.",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Afiko"
+        "rarity": "R"
     },
     "AME053": {
         "cost": {
@@ -2094,12 +2117,13 @@
         "name": "Stifling Wind",
         "trait": "LION",
         "force": 6,
+        "id": "AME053",
         "text": "While your opponent is defending, your allies cannot be moved or eliminated.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME174": {
+        "character": "Zhao",
         "cost": {
             "r": 1,
             "g": 1,
@@ -2109,11 +2133,10 @@
         "name": "Maw of the Inferno",
         "trait": "ZENEMENTAL",
         "force": 5,
+        "id": "AME174",
         "text": "Exclusive-Commander Zhao\n\nWhen you counterattack, you may eliminate an ally.",
         "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Zhao"
+        "rarity": "R"
     },
     "AME054": {
         "cost": {
@@ -2123,24 +2146,22 @@
         "name": "Surf Spray",
         "trait": "LION",
         "force": 2,
+        "id": "AME054",
         "text": "When you counterattack, add a green energy for each charged zone you have.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME175": {
+        "character": "Kinto",
         "cost": {
             "r": 1
         },
-        "intercept": 0,
         "name": "Aquatic Tendrils",
         "trait": "ZENEMENTAL",
-        "force": 0,
+        "id": "AME175",
         "text": "Exclusive-Kinto\n\nYour opponents strikes cost an additional red energy to play.",
         "type": "ADVANTAGE",
-        "fluff": "",
-        "rarity": "R",
-        "character": "Kinto"
+        "rarity": "R"
     },
     "AME055": {
         "cost": {
@@ -2150,9 +2171,9 @@
         "name": "Sweet Revenge",
         "trait": "LION",
         "force": 3,
+        "id": "AME055",
         "text": "-1 Intercept >>> When you counterattack, add a green energy.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME067": {
@@ -2164,9 +2185,9 @@
         "name": "Earthbridge",
         "trait": "NONE",
         "force": 4,
+        "id": "AME067",
         "text": "When you counterattack, you may move one of your opponents allies to one of that players empty ally spaces.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME100": {
@@ -2174,13 +2195,11 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
         "name": "Yip Yip!",
         "trait": "MIND",
-        "force": 0,
+        "id": "AME100",
         "text": "Immediate - You are now defending up one zone. (Charge the zone in which you played this advantage.)",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME068": {
@@ -2191,22 +2210,20 @@
         "name": "Evade",
         "trait": "NONE",
         "force": 1,
+        "id": "AME068",
         "text": "Red >>> +4 Intercept. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME101": {
         "cost": {
             "y": 1
         },
-        "intercept": 0,
         "name": "Bad Breath",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME101",
         "text": "Immediate - If this zone is already charged, you may uncharge any zone.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME069": {
@@ -2218,48 +2235,42 @@
         "name": "Falling Leaf Ambush",
         "trait": "NONE",
         "force": 4,
+        "id": "AME069",
         "text": "Red, Green >>> +2 Intercept and +2 Force. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME102": {
         "cost": {
             "g": 3
         },
-        "intercept": 0,
         "name": "Channel the Winds",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME102",
         "text": "Immediate - You may charge any zone. (You also charge this zone as normal.)",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME103": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Dust Storm",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME103",
         "text": "When you counterattack, add a yellow energy.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME104": {
         "cost": {
             "g": 1
         },
-        "intercept": 0,
         "name": "Expendable Troops",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME104",
         "text": "Immediate - You may eliminate one of your allies. If you do, eliminate one of your opponents allies.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME105": {
@@ -2267,39 +2278,33 @@
             "g": 1,
             "y": 1
         },
-        "intercept": 0,
         "name": "Fiery Temper",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME105",
         "text": "Reflip: Green\n\nImmediate - You may eliminate an ally.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME106": {
         "cost": {
             "g": 2
         },
-        "intercept": 0,
         "name": "Flying Staff Technique",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME106",
         "text": "Immediate - If this zone is already charged, you may charge any zone.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME107": {
         "cost": {
             "g": 3
         },
-        "intercept": 0,
         "name": "Glorious Feast",
         "trait": "SPIRIT",
-        "force": 0,
+        "id": "AME107",
         "text": "Immediate - Add a red energy.",
         "type": "ADVANTAGE",
-        "fluff": "",
         "rarity": "R"
     },
     "AME060": {
@@ -2311,9 +2316,9 @@
         "name": "Windmill Dome",
         "trait": "LION",
         "force": 4,
+        "id": "AME060",
         "text": "While your opponent is defending, your zones cannot be uncharged.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME061": {
@@ -2325,9 +2330,9 @@
         "name": "Bell Ringer",
         "trait": "NONE",
         "force": 4,
+        "id": "AME061",
         "text": "When you counterattack, your opponent eliminates one of his or her allies.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME062": {
@@ -2339,9 +2344,9 @@
         "name": "Boomerang Toss",
         "trait": "NONE",
         "force": 1,
+        "id": "AME062",
         "text": "Red >>> +5 Force. Use only once.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME063": {
@@ -2354,9 +2359,8 @@
         "name": "Canyon Crawler Clash",
         "trait": "NONE",
         "force": 6,
-        "text": "",
+        "id": "AME063",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME064": {
@@ -2368,9 +2372,9 @@
         "name": "Coal Rake",
         "trait": "NONE",
         "force": 1,
+        "id": "AME064",
         "text": "When you counterattack, your opponent uncharges one of his or her zones.",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "U"
     },
     "AME065": {
@@ -2381,9 +2385,8 @@
         "name": "Downdraft",
         "trait": "NONE",
         "force": 3,
-        "text": "",
+        "id": "AME065",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
     },
     "AME066": {
@@ -2395,133 +2398,8 @@
         "name": "Earthbound",
         "trait": "NONE",
         "force": 5,
-        "text": "",
+        "id": "AME066",
         "type": "STRIKE",
-        "fluff": "",
         "rarity": "C"
-    },
-    "ABK001": {
-        "cost": {
-            "y": 1
-        },
-        "name": "Toph",
-        "subtype": "Earthbender",
-        "trait": "GOOD",
-        "type": "ALLY",
-        "text": "Uncharge one of your other zones >>> When you counterattack from Toph's Zone, charge her zone.",
-        "rarity": "R"
-    },
-    "ABK002": {
-        "cost": {
-            "g": 3
-        },
-        "name": "Azula",
-        "subtype": "Firebender",
-        "trait": "EVIL",
-        "type": "ALLY",
-        "text": "In Princess Azula's zone, your strikes have +1 Force while her zone is charged",
-        "rarity": "R"
-    },
-    "ABK003": {
-        "cost": {
-            "r": 1
-        },
-        "name": "Racing With the Wind",
-        "trait": "SPIRIT",
-        "type": "ADVANTAGE",
-        "text": "Immediate - Add a green energy for each ally you have.",
-        "rarity": "R"
-    },
-    "ABK004": {
-        "cost": {
-            "g": 2
-        },
-        "name": "In the Breach",
-        "trait": "BODY",
-        "type": "ADVANTAGE",
-        "text": "Your opponent cannot play advantages or allies in his or her green zone.",
-        "rarity": "R"
-    },
-    "ABK005": {
-        "cost": {
-            "g": 2,
-            "y": 1,
-            "r": 1
-        },
-        "intercept": 5,
-        "name": "Juggle",
-        "trait": "AIR",
-        "force": 6,
-        "text": "When you counterattack, you may rearrange the allies in your ally spaces.",
-        "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R"
-    },
-    "ABK006": {
-        "cost": {
-            "g": 1,
-            "y": 1,
-            "r": 1
-        },
-        "intercept": 6,
-        "name": "Taming the Flame",
-        "trait": "FIRE",
-        "force": 5,
-        "text": "Pitch >>> Each player eliminates one of his or her allies.",
-        "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R"
-    },
-    "ABK007": {
-        "cost": {
-            "g": 1,
-            "y": 2
-        },
-        "intercept": 7,
-        "name": "Water-Whirl",
-        "trait": "WATER",
-        "force": 1,
-        "text": "-3 Intercept >>> When you counterattack, charge any zone.",
-        "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R"
-    },
-    "ABK008": {
-        "cost": {
-            "y": 1,
-            "r": 1
-        },
-        "intercept": 5,
-        "name": "Boulder Roll",
-        "trait": "EARTH",
-        "force": 5,
-        "text": "Whenever your opponent charges one of his or her zones, Boulder Rush gets +1 Force.",
-        "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R"
-    },
-    "APR001": {
-        "cost": {
-            "y": 1
-        },
-        "name": "Appa's Wild Ride",
-        "trait": "",
-        "type": "ADVANTAGE",
-        "text": "Immediate - You may rearrange your allies.",
-        "rarity": "R"
-    },
-    "APR002": {
-        "cost": {
-            "y": 1,
-            "r": 1
-        },
-        "intercept": 5,
-        "name": "Sokka's Mettle",
-        "trait": "",
-        "force": 5,
-        "text": "While this zone is charged, Sokka's Mettle has +1 Intercept and +1 Force.",
-        "type": "STRIKE",
-        "fluff": "",
-        "rarity": "R"
     }
 }

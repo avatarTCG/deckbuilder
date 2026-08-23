@@ -58,31 +58,37 @@
         "chambers": {
             "AME212": {
                 "back": "Smokescreen",
+                "id": "AME212",
                 "front": "Firecrackers",
                 "rarity": "C"
             },
             "AME213": {
                 "back": "Smokescreen",
+                "id": "AME213",
                 "front": "Firecrackers",
                 "rarity": "C"
             },
             "AME214": {
                 "back": "Suppressing Fire",
+                "id": "AME214",
                 "front": "Firecrackers",
                 "rarity": "U"
             },
             "AME215": {
                 "back": "Smokescreen",
+                "id": "AME215",
                 "front": "Unchained",
                 "rarity": "U"
             },
             "AME216": {
                 "back": "Suppressing Fire",
+                "id": "AME216",
                 "front": "Unchained",
                 "rarity": "U"
             },
             "AME217": {
                 "back": "Rain of Fire",
+                "id": "AME217",
                 "front": "Unchained",
                 "rarity": "R"
             }
@@ -147,31 +153,37 @@
         "chambers": {
             "AME188": {
                 "back": "Stone Heel of the King",
+                "id": "AME188",
                 "front": "Omashu Dodgeball",
                 "rarity": "C"
             },
             "AME189": {
                 "back": "Stone Heel of the King",
+                "id": "AME189",
                 "front": "Omashu Dodgeball",
                 "rarity": "C"
             },
             "AME190": {
                 "back": "Scouring-Earth Kick",
+                "id": "AME190",
                 "front": "Omashu Dodgeball",
                 "rarity": "U"
             },
             "AME191": {
                 "back": "Stone Heel of the King",
+                "id": "AME191",
                 "front": "Shadow of the Boulder",
                 "rarity": "U"
             },
             "AME192": {
                 "back": "Scouring-Earth Kick",
+                "id": "AME192",
                 "front": "Shadow of the Boulder",
                 "rarity": "U"
             },
             "AME193": {
                 "back": "Shock Wave",
+                "id": "AME193",
                 "front": "Shadow of the Boulder",
                 "rarity": "R"
             }
@@ -236,31 +248,37 @@
         "chambers": {
             "AME177": {
                 "back": "Taming the Unagi",
+                "id": "AME177",
                 "front": "Penguin Sledding",
                 "rarity": "C"
             },
             "AME178": {
                 "back": "Vertigo Dash",
+                "id": "AME178",
                 "front": "Penguin Sledding",
                 "rarity": "U"
             },
             "AME179": {
                 "back": "Taming the Unagi",
+                "id": "AME179",
                 "front": "Updraft",
                 "rarity": "U"
             },
             "AME180": {
                 "back": "Vertigo Dash",
+                "id": "AME180",
                 "front": "Updraft",
                 "rarity": "U"
             },
             "AME181": {
                 "back": "Avatar State",
+                "id": "AME181",
                 "front": "Updraft",
                 "rarity": "R"
             },
             "AME176": {
                 "back": "Taming the Unagi",
+                "id": "AME176",
                 "front": "Penguin Sledding",
                 "rarity": "C"
             }
@@ -325,31 +343,37 @@
         "chambers": {
             "AME199": {
                 "back": "Beguiling Kiss",
+                "id": "AME199",
                 "front": "Boulder Burst",
                 "rarity": "R"
             },
             "AME194": {
                 "back": "Rockslide",
+                "id": "AME194",
                 "front": "Bucking Earth",
                 "rarity": "C"
             },
             "AME195": {
                 "back": "Rockslide",
+                "id": "AME195",
                 "front": "Bucking Earth",
                 "rarity": "C"
             },
             "AME196": {
                 "back": "Massive Meteor",
+                "id": "AME196",
                 "front": "Bucking Earth",
                 "rarity": "U"
             },
             "AME197": {
                 "back": "Rockslide",
+                "id": "AME197",
                 "front": "Boulder Burst",
                 "rarity": "U"
             },
             "AME198": {
                 "back": "Massive Meteor",
+                "id": "AME198",
                 "front": "Boulder Burst",
                 "rarity": "U"
             }
@@ -414,31 +438,37 @@
         "chambers": {
             "AME221": {
                 "back": "Suffocating Void",
+                "id": "AME221",
                 "front": "Tornado Punch",
                 "rarity": "U"
             },
             "AME222": {
                 "back": "Storms Without End",
+                "id": "AME222",
                 "front": "Tornado Punch",
                 "rarity": "U"
             },
             "AME223": {
                 "back": "Dark Tempest",
+                "id": "AME223",
                 "front": "Tornado Punch",
                 "rarity": "R"
             },
             "AME218": {
                 "back": "Suffocating Void",
+                "id": "AME218",
                 "front": "Reaping Wind",
                 "rarity": "C"
             },
             "AME219": {
                 "back": "Suffocating Void",
+                "id": "AME219",
                 "front": "Reaping Wind",
                 "rarity": "C"
             },
             "AME220": {
                 "back": "Storms Without End",
+                "id": "AME220",
                 "front": "Reaping Wind",
                 "rarity": "U"
             }
@@ -473,6 +503,7 @@
         "chambers": {
             "FPR003": {
                 "back": "Icehammer",
+                "id": "FPR003",
                 "front": "Geyser Kick",
                 "rarity": "R"
             }
@@ -537,31 +568,37 @@
         "chambers": {
             "AME200": {
                 "back": "Shrieking Wind",
+                "id": "AME200",
                 "front": "Blustery Blast",
                 "rarity": "C"
             },
             "AME201": {
                 "back": "Shrieking Wind",
+                "id": "AME201",
                 "front": "Blustery Blast",
                 "rarity": "C"
             },
             "AME202": {
                 "back": "Slingshot Stream",
+                "id": "AME202",
                 "front": "Blustery Blast",
                 "rarity": "U"
             },
             "AME203": {
                 "back": "Shrieking Wind",
+                "id": "AME203",
                 "front": "Treetop Hop",
                 "rarity": "U"
             },
             "AME204": {
                 "back": "Slingshot Stream",
+                "id": "AME204",
                 "front": "Treetop Hop",
                 "rarity": "U"
             },
             "AME205": {
                 "back": "Ankle-Breaking Gust",
+                "id": "AME205",
                 "front": "Treetop Hop",
                 "rarity": "R"
             }
@@ -626,31 +663,37 @@
         "chambers": {
             "AME210": {
                 "back": "Immolating Spiral",
+                "id": "AME210",
                 "front": "Burning in Exile",
                 "rarity": "U"
             },
             "AME211": {
                 "back": "Burning Spire",
+                "id": "AME211",
                 "front": "Burning in Exile",
                 "rarity": "R"
             },
             "AME206": {
                 "back": "Night of Flames",
+                "id": "AME206",
                 "front": "Meltdown",
                 "rarity": "C"
             },
             "AME207": {
                 "back": "Night of Flames",
+                "id": "AME207",
                 "front": "Meltdown",
                 "rarity": "C"
             },
             "AME208": {
                 "back": "Immolating Spiral",
+                "id": "AME208",
                 "front": "Meltdown",
                 "rarity": "U"
             },
             "AME209": {
                 "back": "Night of Flames",
+                "id": "AME209",
                 "front": "Burning in Exile",
                 "rarity": "U"
             }
@@ -685,6 +728,7 @@
         "chambers": {
             "FPR002": {
                 "back": "Fire Blast Snap-Kick",
+                "id": "FPR002",
                 "front": "Target Practice",
                 "rarity": "R"
             }
@@ -749,31 +793,37 @@
         "chambers": {
             "AME232": {
                 "back": "Avalanche",
+                "id": "AME232",
                 "front": "Gutwrencher",
                 "rarity": "U"
             },
             "AME233": {
                 "back": "Splash Rockets",
+                "id": "AME233",
                 "front": "Steam Blast",
                 "rarity": "U"
             },
             "AME234": {
                 "back": "Avalanche",
+                "id": "AME234",
                 "front": "Steam Blast",
                 "rarity": "U"
             },
             "AME235": {
                 "back": "High Seas",
+                "id": "AME235",
                 "front": "Steam Blast",
                 "rarity": "R"
             },
             "AME230": {
                 "back": "Splash Rockets",
+                "id": "AME230",
                 "front": "Gutwrencher",
                 "rarity": "C"
             },
             "AME231": {
                 "back": "Splash Rockets",
+                "id": "AME231",
                 "front": "Gutwrencher",
                 "rarity": "C"
             }
@@ -838,31 +888,37 @@
         "chambers": {
             "AME182": {
                 "back": "Whirlpool",
+                "id": "AME182",
                 "front": "Arctic Sheath",
                 "rarity": "C"
             },
             "AME183": {
                 "back": "Whirlpool",
+                "id": "AME183",
                 "front": "Arctic Sheath",
                 "rarity": "C"
             },
             "AME184": {
                 "back": "Geyser Torpedo",
+                "id": "AME184",
                 "front": "Arctic Sheath",
                 "rarity": "U"
             },
             "AME185": {
                 "back": "Whirlpool",
+                "id": "AME185",
                 "front": "Parting Shot",
                 "rarity": "U"
             },
             "AME186": {
                 "back": "Geyser Torpedo",
+                "id": "AME186",
                 "front": "Parting Shot",
                 "rarity": "U"
             },
             "AME187": {
                 "back": "Double Water Whip",
+                "id": "AME187",
                 "front": "Parting Shot",
                 "rarity": "R"
             }
@@ -897,6 +953,7 @@
         "chambers": {
             "FPR001": {
                 "back": "Air Cannon Riposte",
+                "id": "FPR001",
                 "front": "Airball Practice",
                 "rarity": "R"
             }
@@ -961,31 +1018,37 @@
         "chambers": {
             "AME224": {
                 "back": "Open Fire!",
+                "id": "AME224",
                 "front": "No Mercy for the Weak",
                 "rarity": "C"
             },
             "AME225": {
                 "back": "Open Fire!",
+                "id": "AME225",
                 "front": "No Mercy for the Weak",
                 "rarity": "C"
             },
             "AME226": {
                 "back": "Roaring Sphere",
+                "id": "AME226",
                 "front": "No Mercy for the Weak",
                 "rarity": "U"
             },
             "AME227": {
                 "back": "Open Fire!",
+                "id": "AME227",
                 "front": "Fiery Lash",
                 "rarity": "U"
             },
             "AME228": {
                 "back": "Roaring Sphere",
+                "id": "AME228",
                 "front": "Fiery Lash",
                 "rarity": "U"
             },
             "AME229": {
                 "back": "Agni Kai",
+                "id": "AME229",
                 "front": "Fiery Lash",
                 "rarity": "R"
             }

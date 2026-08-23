@@ -1,0 +1,814 @@
+/* ============================================================
+   DECK MANAGER
+   ============================================================ */
+.deck-manager-page[hidden] {
+    display: none;
+}
+
+.deck-manager-page {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* ============================================================
+   FOLDER ROW
+   ============================================================ */
+
+.deck-manager-folder-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.deck-manager-folder-row .deck-manager-folder {
+    flex: 1;
+    min-width: 0;
+}
+
+.deck-manager-folder-select {
+    padding: 6px 8px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #1e1e1e;
+    color: #ccc;
+
+    font: inherit;
+    font-size: .85rem;
+
+    cursor: pointer;
+}
+
+
+.deck-manager-folder-select:hover,
+.deck-manager-folder-select:focus-visible {
+    border-color: #888;
+    color: #fff;
+}
+
+
+.deck-manager-folder-select:focus-visible {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+}
+
+
+/* ============================================================
+   FOLDER NAME EDIT
+   ============================================================ */
+
+.deck-manager-folder-edit {
+    width: 18px;
+    height: 18px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    color: inherit;
+
+    font: inherit;
+
+    cursor: pointer;
+
+    opacity: 0.7;
+
+    flex: 0 0 18px;
+
+    position: relative;
+    top: -2px;
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+
+.deck-manager-folder-edit img {
+    display: block;
+
+    width: 18px;
+    height: 18px;
+
+    object-fit: contain;
+}
+
+
+.deck-manager-folder-edit:hover {
+    background: transparent;
+    opacity: 1;
+}
+
+
+.deck-manager-folder-edit:focus-visible {
+    background: transparent;
+
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+
+    border-radius: 3px;
+}
+
+
+/* ============================================================
+   FOLDER DELETE
+   ============================================================ */
+
+.deck-manager-folder-delete {
+    width: 23px;
+    height: 23px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    color: #aaa;
+
+    font: inherit;
+
+    cursor: pointer;
+
+    opacity: 0.7;
+
+    flex: 0 0 18px;
+
+    position: relative;
+    top: -2px;
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+
+.deck-manager-folder-delete svg {
+    display: block;
+
+    width: 23px;
+    height: 23px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+.deck-manager-folder-delete:hover {
+    background: transparent;
+    color: #fff;
+    opacity: 1;
+}
+
+
+.deck-manager-folder-delete:focus-visible {
+    background: transparent;
+
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+
+    border-radius: 3px;
+}
+
+.deck-manager-title-button {
+    cursor: pointer;
+}
+
+
+.deck-manager-folder.selected {
+    background: #333;
+    color: #fff;
+}
+
+
+/* ============================================================
+   FOLDER NAME INPUT
+   ============================================================ */
+
+.deck-folder-name-input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 6px 8px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #1e1e1e;
+    color: #eee;
+
+    font: inherit;
+}
+
+
+.deck-folder-name-input:focus {
+    outline: none;
+    border-color: #888;
+}
+
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+
+.deck-manager-sidebar {
+    padding: 16px;
+
+    background: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 6px;
+}
+
+.deck-manager-sidebar h2,
+.deck-manager-sidebar h3 {
+    margin: 0 0 16px;
+    color: #fff;
+}
+
+
+.deck-manager-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin-bottom: 24px;
+}
+
+
+.deck-manager-navigation button,
+.deck-manager-folder,
+#new-folder-button {
+    width: 100%;
+
+    padding: 8px 10px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: #ccc;
+
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+.deck-manager-navigation button:hover,
+.deck-manager-navigation button:focus-visible,
+.deck-manager-folder:hover,
+.deck-manager-folder:focus-visible,
+#new-folder-button:hover,
+#new-folder-button:focus-visible {
+    background: #333;
+    color: #fff;
+}
+
+.deck-manager-navigation button.selected {
+    background: #444;
+    color: #fff;
+}
+
+
+.deck-manager-folders {
+    margin-top: 24px;
+}
+
+
+#deck-folder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin-bottom: 12px;
+}
+
+
+/* ============================================================
+   FOLDER CREATION
+   ============================================================ */
+
+.deck-folder-create {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    margin-bottom: 6px;
+}
+
+
+.deck-folder-create-input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 6px 8px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #1e1e1e;
+    color: #eee;
+
+    font: inherit;
+}
+
+
+.deck-folder-create-input:focus {
+    outline: none;
+    border-color: #888;
+}
+
+
+.deck-folder-create-input::placeholder {
+    color: #777;
+}
+
+
+.deck-folder-create-save,
+.deck-folder-create-cancel {
+    width: 28px;
+    height: 28px;
+
+    padding: 0;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #292929;
+    color: #ddd;
+
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+
+.deck-folder-create-save:hover,
+.deck-folder-create-save:focus-visible,
+.deck-folder-create-cancel:hover,
+.deck-folder-create-cancel:focus-visible {
+    background: #3a3a3a;
+    color: #fff;
+}
+
+
+.deck-folder-create-save:focus-visible,
+.deck-folder-create-cancel:focus-visible {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+}
+
+
+.deck-folder-create-save:disabled,
+.deck-folder-create-cancel:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ============================================================
+   COLLAPSIBLE FOLDERS
+   ============================================================ */
+
+.deck-manager-folders h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    cursor: pointer;
+    user-select: none;
+}
+
+
+.deck-manager-folders h3:focus-visible {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+
+.deck-manager-folders-arrow {
+    width: 12px;
+
+    font-size: .8rem;
+    color: #999;
+
+    transition: transform 0.15s ease;
+}
+
+
+.deck-manager-folders-arrow::before {
+    content: "▾";
+}
+
+
+.deck-manager-folders.collapsed .deck-manager-folders-arrow {
+    transform: rotate(-90deg);
+}
+
+
+.deck-manager-folders.collapsed #deck-folder-list,
+.deck-manager-folders.collapsed #new-folder-button {
+    display: none;
+}
+
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+
+.deck-manager-content {
+    min-width: 0;
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.deck-manager-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 16px;
+}
+
+
+.deck-manager-header h2 {
+    margin: 0;
+    color: #fff;
+}
+
+
+.deck-manager-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.deck-manager-primary-button {
+    padding: 9px 14px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #333;
+    color: #eee;
+
+    font: inherit;
+    cursor: pointer;
+}
+
+
+.deck-manager-primary-button:hover,
+.deck-manager-primary-button:focus-visible {
+    background: #444;
+}
+
+
+.deck-manager-primary-button:focus-visible {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+}
+
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+
+.deck-manager-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 16px;
+}
+
+
+.deck-manager-toolbar input,
+.deck-manager-toolbar select {
+    padding: 8px 10px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #1e1e1e;
+    color: #eee;
+
+    font: inherit;
+}
+
+
+/* ============================================================
+   DECK LIST
+   ============================================================ */
+
+.deck-manager-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+/* ============================================================
+   DECK CARD
+   ============================================================ */
+
+.deck-manager-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 12px 14px;
+
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 6px;
+}
+
+
+.deck-manager-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+
+.deck-manager-drag-handle {
+    color: #777;
+    cursor: grab;
+    user-select: none;
+}
+
+
+.deck-manager-drag-handle:hover {
+    color: #aaa;
+}
+
+
+.deck-manager-favorite {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.deck-manager-favorite.active {
+    color: #F5C542;
+}
+
+.deck-manager-favorite:hover,
+.deck-manager-favorite:focus-visible {
+    color: #fff;
+}
+
+.deck-manager-favorite:focus-visible {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+
+.deck-manager-information {
+    min-width: 0;
+}
+
+
+.deck-manager-name {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 1rem;
+}
+
+
+.deck-manager-details {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #999;
+    font-size: .85rem;
+}
+
+
+.deck-manager-character {
+    color: #bbb;
+}
+
+
+.deck-manager-detail-separator {
+    color: #666;
+}
+
+
+.deck-manager-updated-date {
+    color: #888;
+}
+
+
+.deck-manager-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    flex-shrink: 0;
+}
+
+
+.deck-manager-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    color: #aaa;
+    font: inherit;
+    font-size: .8rem;
+    line-height: 1;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+
+.deck-manager-status:hover,
+.deck-manager-status:focus-visible {
+    color: #fff;
+}
+
+
+.deck-manager-status-indicator {
+    width: 7px;
+    height: 7px;
+
+    border: 1px solid currentColor;
+    border-radius: 50%;
+
+    flex-shrink: 0;
+}
+
+
+.deck-manager-status-active {
+    color: #66bb6a;
+}
+
+
+.deck-manager-status-active .deck-manager-status-indicator {
+    background: currentColor;
+}
+
+
+.deck-manager-status-inactive {
+    color: #aaa;
+}
+
+
+/* ============================================================
+   DECK NAME
+   ============================================================ */
+
+.deck-manager-name-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.deck-manager-name-edit-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    cursor: pointer;
+    opacity: 0.7;
+    position: relative;
+    top: -2px;
+}
+
+.deck-manager-name-edit-icon:hover {
+    opacity: 1;
+}
+
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.deck-manager-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    flex-shrink: 0;
+}
+
+
+.deck-manager-action {
+    padding: 7px 11px;
+
+    border: 1px solid #555;
+    border-radius: 4px;
+
+    background: #292929;
+    color: #ddd;
+
+    font: inherit;
+    font-size: .9rem;
+
+    cursor: pointer;
+}
+
+
+.deck-manager-action:hover:not(:disabled),
+.deck-manager-action:focus-visible:not(:disabled) {
+    background: #3a3a3a;
+    color: #fff;
+}
+
+
+.deck-manager-action:focus-visible:not(:disabled) {
+    outline: 1px solid #aaa;
+    outline-offset: 2px;
+}
+
+.deck-manager-action:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+
+.deck-manager-empty,
+.deck-manager-message {
+    margin: 20px 0;
+    color: #aaa;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 800px) {
+    .deck-manager-page {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .deck-manager-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .deck-manager-header-actions,
+    .deck-manager-toolbar {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .deck-manager-primary-button {
+        flex: 1;
+    }
+
+    .deck-manager-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .deck-manager-actions {
+        justify-content: flex-start;
+        width: 100%;
+    }
+}
