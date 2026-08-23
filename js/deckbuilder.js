@@ -415,11 +415,13 @@ function initializeDeckInformation() {
     const chargingTitle = createInfoSectionTitle("Charging Information");
     const chargingTotal = createTwoColumnInfoElement("Charging Cards", "charging-total");
     const chargingStrikes = createTwoColumnInfoElement("Charging Strikes", "charging-strikes");
+    const chargingAllies = createTwoColumnInfoElement("Charging Allies", "charging-allies");
     const chargingAdvantages = createTwoColumnInfoElement("Total Advantages", "charging-advantages");
 
     chargingContainer.appendChild(chargingTitle);
     chargingContainer.appendChild(chargingTotal);
     chargingContainer.appendChild(chargingStrikes);
+    chargingContainer.appendChild(chargingAllies);
     chargingContainer.appendChild(chargingAdvantages);
 
 
@@ -497,7 +499,10 @@ function updateDeckInformation() {
         typeInfo: {}
     };
 
-    const chargingStrikeIds = [];
+    const chargingStrikeIds = ["AME049", "AME050", "AME051", "ANE155", "AME163"];
+    const conditionalChargingStrikeIds = ["AME048", "AME164", "AME165"];
+    const chargingAllyIds = [];
+    const conditionalChargingAllyIds = ["ABK001", "AME121", "AME131"];
 
     deckInfo = Object.entries(deck.cards).reduce((info, [cardId, quantity]) => {
             const card = cards[cardId];
@@ -527,8 +532,13 @@ function updateDeckInformation() {
                 typeInfo.averageIntercept = (typeInfo.averageIntercept ?? 0) + ((card.intercept ?? 0) * quantity);
 
                 //Charging strikes
-                if(chargingStrikeIds.includes(card.id)) {
+                if(chargingStrikeIds.includes(card.id) || conditionalChargingStrikeIds.includes(card.id)) {
                     typeInfo.chargingStrikes = (typeInfo.chargingStrikes ?? 0) + quantity;
+                }
+            } else if(card.type === ALLY_TYPE) {
+                //Charging allies
+                if(chargingAllyIds.includes(card.id) || conditionalChargingAllyIds.includes(card.id)) {
+                    typeInfo.chargingAllies = (typeInfo.chargingAllies ?? 0) + quantity;
                 }
             }
 
@@ -575,8 +585,9 @@ function updateDeckInformation() {
     setDeckInfoDecimal("deck-average-intercept", deckInfo?.typeInfo[STRIKE_TYPE]?.averageIntercept ?? 0);
 
     //Charging Information
-    setDeckInfoValue("charging-total", (deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0));
+    setDeckInfoValue("charging-total", (deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ALLY_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0));
     setDeckInfoValue("charging-strikes", deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0);
+    setDeckInfoValue("charging-allies", deckInfo?.typeInfo[ALLY_TYPE]?.chargingAllies ?? 0);
     setDeckInfoValue("charging-advantages", deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0);
 }
 
