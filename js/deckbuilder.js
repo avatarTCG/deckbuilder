@@ -1421,8 +1421,7 @@ function renderDeckCardList() {
 
                 if (
                     card.trait &&
-                    card.trait !== "NONE" &&
-                    card.trait !== "ZENEMENTAL"
+                    card.trait !== "NONE"
                 ) {
                     const traitIcon = document.createElement("img");
                     traitIcon.src = `${TRAIT_ICON_PATH}${card.trait}.png`;
