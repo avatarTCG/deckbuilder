@@ -627,6 +627,14 @@ let selectedSets = new Set();
 
 
 function initializeCardFilters() {
+    //Reset types as well
+    document
+            .querySelectorAll('input[name="card-type"]')
+            .forEach(checkbox => {
+                checkbox.checked = true;
+            });
+
+    //Traits
     selectedTraits = new Set();
 
     const traitContainer = document.getElementById("trait-filters");
