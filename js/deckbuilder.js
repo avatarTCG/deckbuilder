@@ -585,7 +585,7 @@ function updateDeckInformation() {
     setDeckInfoDecimal("deck-average-intercept", deckInfo?.typeInfo[STRIKE_TYPE]?.averageIntercept ?? 0);
 
     //Charging Information
-    setDeckInfoValue("charging-total", (deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ALLY_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0));
+    setDeckInfoValue("charging-total", (deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0) + (deckInfo?.typeInfo[ALLY_TYPE]?.chargingAllies ?? 0) + (deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0));
     setDeckInfoValue("charging-strikes", deckInfo?.typeInfo[STRIKE_TYPE]?.chargingStrikes ?? 0);
     setDeckInfoValue("charging-allies", deckInfo?.typeInfo[ALLY_TYPE]?.chargingAllies ?? 0);
     setDeckInfoValue("charging-advantages", deckInfo?.typeInfo[ADVANTAGE_TYPE]?.totalCards ?? 0);
