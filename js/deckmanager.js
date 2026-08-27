@@ -96,6 +96,7 @@ async function loadDecks() {
     }
 
     allDecks = data || [];
+    sortDecks();
 
     const {
         data: folders,
@@ -904,7 +905,12 @@ function setupDeckManagerControls() {
         const importedDeck = await importDeck(file);
 
         if (importedDeck) {
-            await loadDecks();
+            allDecks.push(importedDeck);
+            sortDecks();
+
+            applyCurrentDeckFilter();
+            updateActiveDecksCardCache();
+            showNotification("Deck imported.", "info");
         }
 
         importFileInput.value = "";
@@ -1025,7 +1031,9 @@ async function importDeck(file) {
 
         // Make sure the chamber exists
         const chambers = await getChambers();
-        const chamber = chambers[importedDeck.chamber];
+        const chamber = importedDeck.chamber && Object.values(chambers ?? {}).some(({ chambers = {} }) =>
+            importedDeck.chamber in chambers
+        );
 
         if (!chamber) {
             throw new Error(
@@ -1447,6 +1455,12 @@ function applyCurrentDeckFilter() {
     }
 
     renderDecks(filteredDecks);
+}
+
+function sortDecks() {
+    allDecks.sort((a, b) =>
+        (a.name || "").localeCompare(b.name || "")
+    );
 }
 
 function updateActiveDecksCardCache() {
