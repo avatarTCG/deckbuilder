@@ -1,24 +1,42 @@
--- DruidManager: secure Cat/Bear paging for Blizzard action bars 2-5.
--- Stance changes are applied by secure state handlers so they remain usable
--- during combat. Configuration changes themselves are only applied out of combat.
+-- DruidManager: custom secure Cat/Bear action bars for WoW Forever.
+-- Form changes are handled by secure state drivers, while buttons use their
+-- own state-specific action slots instead of changing Blizzard bar buttons.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
+local BUTTONS_PER_BAR = 12
 
--- Match Blizzard's classic action-bar slot layout. Bar numbers here are the
--- visible bars after the main action bar: 2=bottom-left, 3=bottom-right,
--- 4=right, 5=left.
+-- Visible Blizzard bar -> its button frames, binding commands, and default
+-- action slots. This follows Bartender4's Blizzard bar mapping.
 local BARS = {
-    [2] = { buttonPrefix = "MultiBarBottomLeftButton", firstAction = 61 },
-    [3] = { buttonPrefix = "MultiBarBottomRightButton", firstAction = 25 },
-    [4] = { buttonPrefix = "MultiBarRightButton", firstAction = 37 },
-    [5] = { buttonPrefix = "MultiBarLeftButton", firstAction = 49 },
+    [2] = {
+        buttonPrefix = "MultiBarBottomLeftButton",
+        barFrame = "MultiBarBottomLeft",
+        bindingPrefix = "MULTIACTIONBAR1BUTTON",
+        firstAction = 61,
+    },
+    [3] = {
+        buttonPrefix = "MultiBarBottomRightButton",
+        barFrame = "MultiBarBottomRight",
+        bindingPrefix = "MULTIACTIONBAR2BUTTON",
+        firstAction = 49,
+    },
+    [4] = {
+        buttonPrefix = "MultiBarRightButton",
+        barFrame = "MultiBarRight",
+        bindingPrefix = "MULTIACTIONBAR3BUTTON",
+        firstAction = 25,
+    },
+    [5] = {
+        buttonPrefix = "MultiBarLeftButton",
+        barFrame = "MultiBarLeft",
+        bindingPrefix = "MULTIACTIONBAR4BUTTON",
+        firstAction = 37,
+    },
 }
 
--- Reserve distinct action-slot pages for each enabled bar. Bartender's
--- ActionBar supports states through page 18; these form pages start after the
--- stock 1-10 pages so that they don't overlap Blizzard's own form pages or
--- Bartender's customary 7/9 Cat/Bear pages.
+-- Each custom bar gets separate Cat/Bear pages, following Bartender's
+-- per-button action-state mapping. Pages 11-18 occupy action slots 121-216.
 local FIRST_CUSTOM_PAGE = 11
 local ACTIONS_PER_PAGE = 12
 
@@ -32,7 +50,8 @@ local defaults = {
 }
 
 local _, playerClass = UnitClass("player")
-local stateHeaders = {}
+local headers = {}
+local originalAlpha = {}
 
 local function CopyDefaults(source, target)
     if type(target) ~= "table" then
@@ -48,79 +67,189 @@ local function CopyDefaults(source, target)
     return target
 end
 
-local function GetPageStarts(barID)
+local function GetCustomPageActions(barID, buttonIndex)
     local catPage = FIRST_CUSTOM_PAGE + ((barID - 2) * 2)
-    local catStart = ((catPage - 1) * ACTIONS_PER_PAGE) + 1
-    local bearStart = catStart + ACTIONS_PER_PAGE
-    return catStart, bearStart
+    local bearPage = catPage + 1
+    local catAction = ((catPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
+    local bearAction = ((bearPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
+    return catAction, bearAction
 end
 
-local function CreateStateHeader(barID)
-    if stateHeaders[barID] then
-        return stateHeaders[barID]
-    end
+local function RefreshButton(button)
+    local action = button:GetAttribute("action")
+    button.action = action
 
-    local bar = BARS[barID]
-    local header = CreateFrame(
-        "Frame",
-        "DruidManagerBar" .. barID .. "State",
-        UIParent,
-        "SecureHandlerStateTemplate"
-    )
-
-    for buttonIndex = 1, ACTIONS_PER_PAGE do
-        local button = _G[bar.buttonPrefix .. buttonIndex]
-        if not button then
-            print(ADDON_NAME .. ": Could not find " .. bar.buttonPrefix .. buttonIndex .. ".")
-            return nil
-        end
-        header:SetFrameRef("button" .. buttonIndex, button)
-    end
-
-    local catStart, bearStart = GetPageStarts(barID)
-    local stateSnippet = ([=[
-        local state = newstate
-        local firstAction
-        if state == "cat" then
-            firstAction = %d
-        elseif state == "bear" then
-            firstAction = %d
+    local icon = button.icon or button.Icon
+    if icon then
+        local texture = action and GetActionTexture(action)
+        if texture then
+            icon:SetTexture(texture)
+            icon:Show()
         else
-            firstAction = %d
+            icon:SetTexture(nil)
+            icon:Hide()
         end
+    end
 
-        for buttonIndex = 1, 12 do
-            local button = self:GetFrameRef("button" .. buttonIndex)
-            if button then
-                button:SetAttribute("action", firstAction + buttonIndex - 1)
-            end
-        end
-    ]=]):format(catStart, bearStart, bar.firstAction)
+    if button.Count and action and HasAction(action) then
+        local count = GetActionCount(action)
+        button.Count:SetText(count and count > 1 and count or "")
+    elseif button.Count then
+        button.Count:SetText("")
+    end
 
-    header:SetAttribute("_onstate-form", stateSnippet)
-    stateHeaders[barID] = header
-    return header
+    if button.cooldown and action and HasAction(action) and ActionButton_UpdateCooldown then
+        ActionButton_UpdateCooldown(button)
+    elseif button.cooldown then
+        button.cooldown:Hide()
+    end
 end
 
-local function ConfigureBar(barID, enabled)
-    local header = CreateStateHeader(barID)
+local function CreateButton(header, barID, buttonIndex)
+    local name = "DruidManagerBar" .. barID .. "Button" .. buttonIndex
+    local button = CreateFrame(
+        "CheckButton",
+        name,
+        header,
+        "ActionButtonTemplate, SecureActionButtonTemplate"
+    )
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    button:SetAttribute("type", "action")
+
+    local normalAction = BARS[barID].firstAction + buttonIndex - 1
+    local catAction, bearAction = GetCustomPageActions(barID, buttonIndex)
+    button:SetAttribute("action-normal", normalAction)
+    button:SetAttribute("action-cat", catAction)
+    button:SetAttribute("action-bear", bearAction)
+    button:SetAttribute("action", normalAction)
+
+    -- Bartender-style child state: the header propagates its secure form state
+    -- and each custom secure button selects its corresponding action slot.
+    button:SetAttribute("_childupdate-form", [[
+        local action = self:GetAttribute("action-" .. message)
+        self:SetAttribute("action", action)
+        self:CallMethod("RefreshActionButton")
+    ]])
+    button.RefreshActionButton = RefreshButton
+
+    button:SetScript("OnEvent", function(self)
+        RefreshButton(self)
+    end)
+    for _, event in ipairs({
+        "ACTIONBAR_SLOT_CHANGED",
+        "ACTIONBAR_UPDATE_COOLDOWN",
+        "ACTIONBAR_UPDATE_USABLE",
+        "PLAYER_ENTERING_WORLD",
+    }) do
+        button:RegisterEvent(event)
+    end
+
+    button:SetScript("OnShow", RefreshButton)
+    button:SetScript("OnAttributeChanged", function(self, attribute)
+        if attribute == "action" then
+            RefreshButton(self)
+        end
+    end)
+
+    local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
+    if sourceButton then
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", sourceButton, "CENTER")
+        button:SetSize(sourceButton:GetSize())
+    else
+        button:SetSize(36, 36)
+        button:SetPoint("TOPLEFT", header, "TOPLEFT", (buttonIndex - 1) * 38, 0)
+        print(ADDON_NAME .. ": Could not find " .. BARS[barID].buttonPrefix .. buttonIndex .. ".")
+    end
+
+    button:Show()
+    RefreshButton(button)
+    return button
+end
+
+local function ReassignBindings(barID)
+    if InCombatLockdown() then
+        return
+    end
+
+    local header = headers[barID]
     if not header then
         return
     end
 
+    ClearOverrideBindings(header)
+    local bindingPrefix = BARS[barID].bindingPrefix
+    for buttonIndex = 1, BUTTONS_PER_BAR do
+        local customButton = header.buttons[buttonIndex]
+        if customButton then
+            local command = bindingPrefix .. buttonIndex
+            for keyIndex = 1, select("#", GetBindingKey(command)) do
+                local key = select(keyIndex, GetBindingKey(command))
+                if key and key ~= "" then
+                    SetOverrideBindingClick(header, false, key, customButton:GetName(), "LeftButton")
+                end
+            end
+        end
+    end
+end
+
+local function CreateCustomBar(barID)
+    if headers[barID] then
+        return headers[barID]
+    end
+
+    local header = CreateFrame(
+        "Frame",
+        "DruidManagerBar" .. barID .. "Header",
+        UIParent,
+        "SecureHandlerStateTemplate"
+    )
+    header.buttons = {}
+
+    for buttonIndex = 1, BUTTONS_PER_BAR do
+        header.buttons[buttonIndex] = CreateButton(header, barID, buttonIndex)
+    end
+
+    header:SetAttribute("_onstate-form", [[
+        control:ChildUpdate("form", newstate)
+    ]])
+    headers[barID] = header
+    return header
+end
+
+local function SetOriginalBarVisible(barID, visible)
+    local frame = _G[BARS[barID].barFrame]
+    if not frame then
+        return
+    end
+
+    if originalAlpha[barID] == nil then
+        originalAlpha[barID] = frame:GetAlpha()
+    end
+    frame:SetAlpha(visible and originalAlpha[barID] or 0)
+end
+
+local function ConfigureBar(barID, enabled)
+    local header = CreateCustomBar(barID)
     UnregisterStateDriver(header, "form")
+
     if enabled and playerClass == "DRUID" then
-        -- These are the same Forever Druid bonusbar indexes used by
-        -- Bartender4: Cat=1, Bear=3. The state transition runs securely,
-        -- including while the player is in combat.
         RegisterStateDriver(header, "form", "[bonusbar:1]cat;[bonusbar:3]bear;normal")
+        header:Show()
+        SetOriginalBarVisible(barID, false)
+        ReassignBindings(barID)
     else
-        -- Restore the bar's normal action slots when disabled or on non-Druids.
-        local bar = BARS[barID]
-        for buttonIndex = 1, ACTIONS_PER_PAGE do
-            local button = _G[bar.buttonPrefix .. buttonIndex]
-            if button then
-                button:SetAttribute("action", bar.firstAction + buttonIndex - 1)
+        header:Hide()
+        ClearOverrideBindings(header)
+        SetOriginalBarVisible(barID, true)
+        if not InCombatLockdown() then
+            local normalState = "normal"
+            for buttonIndex = 1, BUTTONS_PER_BAR do
+                local button = header.buttons[buttonIndex]
+                local normalAction = BARS[barID].firstAction + buttonIndex - 1
+                button:SetAttribute("action", normalAction)
+                button:SetAttribute("action-" .. normalState, normalAction)
+                RefreshButton(button)
             end
         end
     end
@@ -138,8 +267,6 @@ function DruidManager_ApplySettings()
 end
 
 local function SetCheckboxLabel(checkbox, text)
-    -- Classic checkbutton templates expose the label through a named global;
-    -- newer templates may also expose it as checkbox.Text.
     local label = checkbox.Text or _G[checkbox:GetName() .. "Text"]
     if label then
         label:SetText(text)
@@ -147,8 +274,6 @@ local function SetCheckboxLabel(checkbox, text)
 end
 
 local function RegisterOptionsPanel(panel)
-    -- WoW Forever currently uses the classic Interface Options API. Keep the
-    -- Settings API path as a compatibility fallback for clients that provide it.
     if InterfaceOptions_AddCategory then
         InterfaceOptions_AddCategory(panel)
     elseif Settings and Settings.RegisterCanvasLayoutCategory then
@@ -171,7 +296,7 @@ local function CreateOptions()
     description:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     description:SetPoint("RIGHT", panel, "RIGHT", -16, 0)
     description:SetJustifyH("LEFT")
-    description:SetText("Choose which action bars get their own Cat and Bear action pages.")
+    description:SetText("Choose which bars get separate Cat and Bear action pages.")
 
     panel.checkButtons = {}
     local previous
@@ -188,8 +313,8 @@ local function CreateOptions()
         else
             checkbox:SetPoint("TOPLEFT", description, "BOTTOMLEFT", -4, -12)
         end
-        SetCheckboxLabel(checkbox, "Enable form pages for Action Bar " .. barID)
-        checkbox.tooltipText = "Give this bar separate Cat and Bear action slots."
+        SetCheckboxLabel(checkbox, "Enable custom form pages for Action Bar " .. barID)
+        checkbox.tooltipText = "Replace this Blizzard bar with a secure DruidManager bar."
         checkbox:SetScript("OnClick", function(self)
             if InCombatLockdown() then
                 self:SetChecked(not self:GetChecked())
@@ -211,12 +336,13 @@ local function CreateOptions()
     end)
 
     RegisterOptionsPanel(panel)
-    return panel
 end
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
 loader:RegisterEvent("PLAYER_LOGIN")
+loader:RegisterEvent("UPDATE_BINDINGS")
+loader:RegisterEvent("PLAYER_REGEN_ENABLED")
 loader:SetScript("OnEvent", function(self, event, name)
     if event == "ADDON_LOADED" then
         if name ~= ADDON_NAME then
@@ -226,6 +352,13 @@ loader:SetScript("OnEvent", function(self, event, name)
         CreateOptions()
     elseif event == "PLAYER_LOGIN" then
         DruidManager_ApplySettings()
-        self:UnregisterEvent("PLAYER_LOGIN")
+    elseif event == "UPDATE_BINDINGS" or event == "PLAYER_REGEN_ENABLED" then
+        if not InCombatLockdown() then
+            for _, barID in ipairs(BAR_IDS) do
+                if DruidManagerDB and DruidManagerDB.enabledBars[barID] then
+                    ReassignBindings(barID)
+                end
+            end
+        end
     end
 end)

@@ -1,24 +1,17 @@
 # DruidManager
 
-WoW Forever addon prototype, beginning with form-specific pages for action bars 2–5.
+WoW Forever addon prototype for separate Cat/Bear paging on Blizzard action bars 2–5.
 
-## Feature 3: form-specific pages
+## Custom secure action bars
 
-The Options → AddOns → DruidManager panel has independent checkboxes for Blizzard action bars 2, 3, 4, and 5. Settings persist in `DruidManagerDB`.
+The checkboxes in **Options → AddOns → DruidManager** independently replace Blizzard action bars 2, 3, 4, and 5 with custom secure action buttons. The custom buttons are separate frames; DruidManager does not modify the Blizzard buttons' action attributes. Each custom button uses its own state-specific action-slot mapping and a Bartender4-style secure state driver (`[bonusbar:1]cat;[bonusbar:3]bear;normal`). Form switches are therefore processed by the secure handler during combat.
 
-When enabled on a Druid, each selected bar switches its 12 secure action buttons to its own Cat and Bear action slots. The normal Blizzard action slots are restored when the option is disabled. Slot mapping follows the legacy Blizzard layout used in WoW Forever:
+For each selected bar, the normal form points at that Blizzard bar's original action slots. Cat and Bear use separate pages in slots 121–216 (Cat pages 11, 13, 15, 17; Bear pages 12, 14, 16, 18). Place actions on the custom Cat/Bear buttons out of combat. These extra action slots are what make the custom form pages independent; assigning content to those slots is required.
 
-- Bar 2: bottom-left buttons, normal slots 61–72
-- Bar 3: bottom-right buttons, normal slots 25–36
-- Bar 4: right buttons, normal slots 37–48
-- Bar 5: left buttons, normal slots 49–60
+## Keybindings
 
-## Bartender4 basis and secure combat behavior
+DruidManager reads each button's Blizzard binding command and installs an override click binding on the matching custom button. For example, a key bound to `MULTIACTIONBAR1BUTTON1` (including Shift+1) is transferred to custom Action Bar 2 button 1. Bindings are refreshed on `UPDATE_BINDINGS` and after combat lockdown. When a checkbox is disabled, its override bindings are cleared and the original Blizzard bar is shown again.
 
-This uses Bartender4's `StateBar.lua` approach: form changes are detected with a registered secure state driver using Forever's Druid bonusbar indexes (`[bonusbar:1]` for Cat and `[bonusbar:3]` for Bear). Each selected Blizzard bar has its own `SecureHandlerStateTemplate` state header and frame references to its action buttons. Its secure `_onstate-form` handler changes the buttons' `action` attributes to the appropriate action slots, so form switching continues to work during combat without insecure addon code modifying protected buttons.
+## Combat safety
 
-The custom action pages start at page 11 (action slots 121–216 across the four bars), above Blizzard's stock pages and Bartender4's commonly used Cat/Bear pages 7 and 9. Assign actions to these extra action slots using an action-bar addon or another supported action-slot editor before relying on them; this prototype does not add a drag/drop bar editor. Configure the checkboxes out of combat: protected action-button changes are locked during combat.
-
-## Other planned features
-
-Mana visibility and form-resource display are not implemented yet.
+The action buttons and state drivers are configured out of combat. Secure state handlers select the active action slot in combat. Change bar options out of combat. Mana visibility and form-resource display are not implemented yet.
