@@ -1,15 +1,18 @@
--- DruidManager: custom secure Cat/Bear action bars for WoW Forever.
--- Action buttons, state mappings, drag/drop, visual updates, and bindings use
--- Bartender4's LibActionButton-1.0 implementation directly.
+-- DruidManager: standalone secure action bars for WoW Forever.
+-- The button/page architecture is based on Bartender4's StateBar and
+-- ActionBar flow, implemented here without a Bartender or LibActionButton
+-- runtime dependency.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
 local BUTTONS_PER_BAR = 12
 local ACTIONS_PER_PAGE = 12
-local FIRST_CUSTOM_PAGE = 11
 
--- Visible Blizzard bar -> source frames, Blizzard binding commands, and
--- original action slots, matching Bartender4's bar mapping.
+-- Keep form page state IDs away from Bartender's reserved vehicle/possess
+-- states (notably 11). Each bar has its own Cat/Bear state and action slots.
+local FIRST_CUSTOM_STATE = 13
+
+-- Blizzard bar id -> source frames, binding commands, and its normal slots.
 local BARS = {
     [2] = {
         buttonPrefix = "MultiBarBottomLeftButton",
@@ -38,16 +41,10 @@ local BARS = {
 }
 
 local defaults = {
-    enabledBars = {
-        [2] = false,
-        [3] = false,
-        [4] = false,
-        [5] = false,
-    },
+    enabledBars = { [2] = false, [3] = false, [4] = false, [5] = false },
 }
 
 local _, playerClass = UnitClass("player")
-local LAB = LibStub("LibActionButton-1.0")
 local headers = {}
 local originalBarShown = {}
 
@@ -65,34 +62,127 @@ local function CopyDefaults(source, target)
     return target
 end
 
-local function GetBarPages(barID)
-    local catPage = FIRST_CUSTOM_PAGE + ((barID - 2) * 2)
-    return catPage, catPage + 1
+local function GetBarStates(barID)
+    local catState = FIRST_CUSTOM_STATE + ((barID - 2) * 2)
+    return catState, catState + 1
+end
+
+local function GetBarActions(barID, buttonIndex)
+    local catState, bearState = GetBarStates(barID)
+    local catAction = (catState - 1) * ACTIONS_PER_PAGE + buttonIndex
+    local bearAction = (bearState - 1) * ACTIONS_PER_PAGE + buttonIndex
+    local normalAction = BARS[barID].firstAction + buttonIndex - 1
+    return normalAction, catAction, bearAction
+end
+
+-- Bartender's action buttons refresh their visual state after secure
+-- UpdateState. Keep the action-button template's own scripts and run its
+-- standard refresh routines rather than replacing those handlers.
+local function RefreshButton(button)
+    local action = button:GetAttribute("action")
+    button.action = action
+
+    if ActionButton_Update then
+        ActionButton_Update(button)
+    else
+        local icon = button.icon or button.Icon
+        local texture = action and GetActionTexture(action)
+        if icon then
+            icon:SetTexture(texture)
+            if texture then icon:Show() else icon:Hide() end
+        end
+        if button.Count then
+            local count = action and HasAction(action) and GetActionCount(action) or 0
+            button.Count:SetText(count and count > 1 and count or "")
+        end
+        if button.cooldown and action and HasAction(action) and ActionButton_UpdateCooldown then
+            ActionButton_UpdateCooldown(button)
+        elseif button.cooldown then
+            button.cooldown:Hide()
+        end
+    end
+end
+
+local function RefreshHotkey(button, barID, buttonIndex)
+    local hotkey = button.HotKey or button.HotKeyText
+    if not hotkey then
+        return
+    end
+
+    local keys = { GetBindingKey(BARS[barID].bindingPrefix .. buttonIndex) }
+    local labels = {}
+    for _, key in ipairs(keys) do
+        if key and key ~= "" then
+            labels[#labels + 1] = GetBindingText(key, "KEY_")
+        end
+    end
+    if #labels > 0 then
+        hotkey:SetText(table.concat(labels, ", "))
+        hotkey:Show()
+    else
+        hotkey:SetText(RANGE_INDICATOR or "")
+        hotkey:Hide()
+    end
 end
 
 local function CreateButton(header, barID, buttonIndex)
-    -- LAB creates the SecureActionButton, secure click/drag wrappers, action
-    -- state bookkeeping, button visuals/events, and drag/drop synchronization.
-    local buttonID = (barID - 1) * BUTTONS_PER_BAR + buttonIndex
     local buttonName = "DruidManagerBar" .. barID .. "Button" .. buttonIndex
-    local button = LAB:CreateButton(buttonID, buttonName, header, nil)
+    local button = CreateFrame(
+        "CheckButton",
+        buttonName,
+        header,
+        "ActionButtonTemplate, SecureActionButtonTemplate"
+    )
+    button:RegisterForClicks("AnyDown", "AnyUp")
+    button:RegisterForDrag("LeftButton", "RightButton")
 
-    local catPage, bearPage = GetBarPages(barID)
-    local normalAction = BARS[barID].firstAction + buttonIndex - 1
-    local catAction = ((catPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
-    local bearAction = ((bearPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
+    local normalAction, catAction, bearAction = GetBarActions(barID, buttonIndex)
+    local catState, bearState = GetBarStates(barID)
 
-    -- Match Bartender4 ActionBar: initialize state 0, then define the action
-    -- for each page through LAB:SetState. LAB handles secure propagation and
-    -- updates the button's internal state, texture, cooldown, and drag data.
-    button:SetState(0, "action", normalAction)
-    button:SetState(catPage, "action", catAction)
-    button:SetState(bearPage, "action", bearAction)
+    -- Bartender's LAB buttons use a state -> type/action map. This native
+    -- secure equivalent uses action-<state> attributes and a restricted child
+    -- update to activate the appropriate action slot on a page transition.
+    button:SetAttribute("type", "action")
+    button:SetAttribute("state", "0")
+    button:SetAttribute("action-0", normalAction)
+    button:SetAttribute("action-" .. catState, catAction)
+    button:SetAttribute("action-" .. bearState, bearAction)
+    button:SetAttribute("action", normalAction)
+    button:SetAttribute("_childupdate-state", [[
+        local state = tostring(message)
+        self:SetAttribute("state", state)
+        self:SetAttribute("type", "action")
+        self:SetAttribute("action", self:GetAttribute("action-" .. state))
+        self:CallMethod("RefreshActionButton")
+    ]])
+    button.RefreshActionButton = RefreshButton
+
+    -- Preserve the ActionButtonTemplate's handlers for click, drag/drop,
+    -- cooldowns, tooltips, and usability. Hook only for our custom action slots.
+    button:HookScript("OnEvent", function(self, event)
+        if event == "ACTIONBAR_SLOT_CHANGED"
+            or event == "ACTIONBAR_UPDATE_COOLDOWN"
+            or event == "ACTIONBAR_UPDATE_USABLE"
+            or event == "PLAYER_ENTERING_WORLD"
+        then
+            RefreshButton(self)
+        end
+    end)
+    button:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+    button:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN")
+    button:RegisterEvent("ACTIONBAR_UPDATE_USABLE")
+    button:RegisterEvent("PLAYER_ENTERING_WORLD")
+    button:HookScript("OnAttributeChanged", function(self, attribute)
+        if attribute == "action" then
+            RefreshButton(self)
+        end
+    end)
 
     local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
     if sourceButton then
         button:SetSize(sourceButton:GetSize())
         button:SetPoint("CENTER", sourceButton, "CENTER")
+        button:SetFrameLevel(sourceButton:GetFrameLevel() + 2)
     else
         button:SetSize(36, 36)
         button:SetPoint("TOPLEFT", header, "TOPLEFT", (buttonIndex - 1) * 38, 0)
@@ -100,8 +190,7 @@ local function CreateButton(header, barID, buttonIndex)
     end
 
     button:Show()
-    button:SetAttribute("statehidden", nil)
-    button:UpdateAction()
+    RefreshButton(button)
     return button
 end
 
@@ -109,14 +198,11 @@ local function ReassignBindings(barID)
     if InCombatLockdown() then
         return
     end
-
     local header = headers[barID]
     if not header then
         return
     end
 
-    -- Bartender4's ReassignBindings pattern: preserve the user's Blizzard
-    -- bindings and override them to LAB's Keybind click handler on our buttons.
     ClearOverrideBindings(header)
     local bindingPrefix = BARS[barID].bindingPrefix
     for buttonIndex = 1, BUTTONS_PER_BAR do
@@ -126,30 +212,10 @@ local function ReassignBindings(barID)
             for keyIndex = 1, select("#", GetBindingKey(command)) do
                 local key = select(keyIndex, GetBindingKey(command))
                 if key and key ~= "" then
-                    SetOverrideBindingClick(header, false, key, button:GetName(), "Keybind")
+                    SetOverrideBindingClick(header, false, key, button:GetName(), "LeftButton")
                 end
             end
-        end
-    end
-
-    -- LAB normally updates its own HotKey text from click bindings; these
-    -- buttons mirror Blizzard commands, so refresh display from those commands.
-    for buttonIndex = 1, BUTTONS_PER_BAR do
-        local button = header.buttons[buttonIndex]
-        local hotkey = button and button.HotKey
-        if hotkey then
-            local keys = { GetBindingKey(bindingPrefix .. buttonIndex) }
-            local labels = {}
-            for _, key in ipairs(keys) do
-                labels[#labels + 1] = GetBindingText(key, "KEY_")
-            end
-            if #labels > 0 then
-                hotkey:SetText(table.concat(labels, ", "))
-                hotkey:Show()
-            else
-                hotkey:SetText(RANGE_INDICATOR or "")
-                hotkey:Hide()
-            end
+            RefreshHotkey(button, barID, buttonIndex)
         end
     end
 end
@@ -166,35 +232,18 @@ local function CreateCustomBar(barID)
         "SecureHandlerStateTemplate"
     )
     header.buttons = {}
+    header:SetFrameStrata("HIGH")
 
     for buttonIndex = 1, BUTTONS_PER_BAR do
         header.buttons[buttonIndex] = CreateButton(header, barID, buttonIndex)
     end
 
-    -- Same Bartender4 StateBar flow: the page state is stored on the header,
-    -- then propagated through the "state" child-update channel. LAB buttons
-    -- install _childupdate-state and apply their configured state action.
+    -- This is Bartender StateBar's essential page flow: a page state is
+    -- received by the secure header, stored, then sent to all child buttons.
     header:SetAttribute("_onstate-page", [[
-        if newstate == "possess" or newstate == "dragon" or newstate == "11" then
-            if HasVehicleActionBar() then
-                newstate = GetVehicleBarIndex()
-            elseif HasOverrideActionBar() then
-                newstate = GetOverrideBarIndex()
-            elseif HasTempShapeshiftActionBar() then
-                newstate = GetTempShapeshiftBarIndex()
-            elseif HasBonusActionBar() then
-                newstate = GetBonusBarIndex()
-            else
-                newstate = nil
-            end
-            if not newstate then
-                newstate = 0
-            end
-        end
         self:SetAttribute("state", newstate)
         control:ChildUpdate("state", newstate)
     ]])
-
     headers[barID] = header
     return header
 end
@@ -208,6 +257,8 @@ local function SetOriginalBarVisible(barID, visible)
     if originalBarShown[barID] == nil then
         originalBarShown[barID] = frame:IsShown()
     end
+    -- Hide (do not merely set alpha to zero): invisible Blizzard buttons must
+    -- not intercept mouse input or drag-and-drop over the custom replacements.
     frame:SetShown(visible and originalBarShown[barID] or false)
 end
 
@@ -216,10 +267,11 @@ local function ConfigureBar(barID, enabled)
     UnregisterStateDriver(header, "page")
 
     if enabled and playerClass == "DRUID" then
-        local catPage, bearPage = GetBarPages(barID)
-        -- The page driver is deliberately expressed like Bartender's page
-        -- driver; it produces exactly the states mapped above on the LAB buttons.
-        RegisterStateDriver(header, "page", ("[bonusbar:1]%d;[bonusbar:3]%d;0"):format(catPage, bearPage))
+        local catState, bearState = GetBarStates(barID)
+        -- Forever's Druid bonusbar indexes match Bartender's stance map:
+        -- cat=1 and bear=3. The normal state is zero.
+        local driver = ("[bonusbar:1]%d;[bonusbar:3]%d;0"):format(catState, bearState)
+        RegisterStateDriver(header, "page", driver)
         header:Show()
         SetOriginalBarVisible(barID, false)
         ReassignBindings(barID)
@@ -231,7 +283,10 @@ local function ConfigureBar(barID, enabled)
             for buttonIndex = 1, BUTTONS_PER_BAR do
                 local button = header.buttons[buttonIndex]
                 local normalAction = BARS[barID].firstAction + buttonIndex - 1
-                button:SetState(0, "action", normalAction)
+                button:SetAttribute("action-0", normalAction)
+                button:SetAttribute("action", normalAction)
+                button:SetAttribute("state", "0")
+                RefreshButton(button)
             end
         end
     end
@@ -241,7 +296,6 @@ function DruidManager_ApplySettings()
     if InCombatLockdown() then
         return false
     end
-
     for _, barID in ipairs(BAR_IDS) do
         ConfigureBar(barID, DruidManagerDB.enabledBars[barID])
     end
@@ -303,7 +357,6 @@ local function CreateOptions()
                 print(ADDON_NAME .. ": Change action-bar options out of combat.")
                 return
             end
-
             DruidManagerDB.enabledBars[barID] = self:GetChecked() and true or false
             DruidManager_ApplySettings()
         end)

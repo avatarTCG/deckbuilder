@@ -1,17 +1,17 @@
 # DruidManager
 
-WoW Forever addon prototype for separate Cat/Bear paging on Blizzard action bars 2–5.
+Standalone WoW Forever addon prototype that can replace Blizzard action bars 2–5 with custom Cat/Bear pages.
 
-## Custom secure action bars
+## Implementation
 
-The checkboxes in **Options → AddOns → DruidManager** independently replace Blizzard action bars 2, 3, 4, and 5 with custom secure action buttons. The custom buttons are separate frames; DruidManager does not modify the Blizzard buttons' action attributes. Each custom button uses its own state-specific action-slot mapping and a Bartender4-style secure state driver (`[bonusbar:1]cat;[bonusbar:3]bear;normal`). Form switches are therefore processed by the secure handler during combat.
+DruidManager does not depend on Bartender4 or LibActionButton at runtime. Its secure action buttons and page-state handling are implemented in the addon, following the architecture used by Bartender4: a secure page driver updates a secure header, which propagates the active state to each secure button. Each button has a state-to-action-slot mapping and retains the standard action-button template handlers for clicks, drag/drop, cooldowns, tooltips, and usability.
 
-For each selected bar, the normal form points at that Blizzard bar's original action slots. Cat and Bear use separate pages in slots 121–216 (Cat pages 11, 13, 15, 17; Bear pages 12, 14, 16, 18). Place actions on the custom Cat/Bear buttons out of combat. These extra action slots are what make the custom form pages independent; assigning content to those slots is required.
+The options page is under **Options → AddOns → DruidManager**. Enable bars individually and change settings out of combat. For each enabled bar, normal form uses that bar's original Blizzard action slots. Cat and Bear use separate action slots on per-bar states 13–20 (states 13/14 for bar 2, 15/16 for bar 3, 17/18 for bar 4, and 19/20 for bar 5). Place abilities on those slots with the action-bar edit mode or drag and drop while in the corresponding form.
 
 ## Keybindings
 
-DruidManager reads each button's Blizzard binding command and installs an override click binding on the matching custom button. For example, a key bound to `MULTIACTIONBAR1BUTTON1` (including Shift+1) is transferred to custom Action Bar 2 button 1. Bindings are refreshed on `UPDATE_BINDINGS` and after combat lockdown. When a checkbox is disabled, its override bindings are cleared and the original Blizzard bar is shown again.
+Each button mirrors its Blizzard bar binding command; override click bindings route those keys to the custom button while its bar is enabled. The Blizzard bindings are not rewritten. Hotkey labels are refreshed when bindings change.
 
-## Combat safety
+## Current limitations
 
-The action buttons and state drivers are configured out of combat. Secure state handlers select the active action slot in combat. Change bar options out of combat. Mana visibility and form-resource display are not implemented yet.
+This is a minimal standalone implementation, not a full port of Bartender4. Test it in-game on the target WoW Forever client. In particular, action-slot availability for the selected custom states depends on the client build. Mana visibility and form-resource display are not implemented.
