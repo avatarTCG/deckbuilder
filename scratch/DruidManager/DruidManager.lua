@@ -51,7 +51,7 @@ local defaults = {
 
 local _, playerClass = UnitClass("player")
 local headers = {}
-local originalAlpha = {}
+local originalBarShown = {}
 
 local function CopyDefaults(source, target)
     if type(target) ~= "table" then
@@ -73,6 +73,27 @@ local function GetCustomPageActions(barID, buttonIndex)
     local catAction = ((catPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
     local bearAction = ((bearPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
     return catAction, bearAction
+end
+
+local function GetButtonHotkey(button, barID, buttonIndex)
+    local keys = { GetBindingKey(BARS[barID].bindingPrefix .. buttonIndex) }
+    local hotkey = button.HotKey or button.HotKeyText
+    if not hotkey then
+        return
+    end
+
+    if #keys == 0 then
+        hotkey:SetText(RANGE_INDICATOR or "")
+        hotkey:Hide()
+        return
+    end
+
+    local keyTexts = {}
+    for _, key in ipairs(keys) do
+        keyTexts[#keyTexts + 1] = GetBindingText(key, "KEY_")
+    end
+    hotkey:SetText(table.concat(keyTexts, ", "))
+    hotkey:Show()
 end
 
 local function RefreshButton(button)
@@ -114,6 +135,7 @@ local function CreateButton(header, barID, buttonIndex)
         "ActionButtonTemplate, SecureActionButtonTemplate"
     )
     button:RegisterForClicks("AnyUp", "AnyDown")
+    button:RegisterForDrag("LeftButton", "RightButton")
     button:SetAttribute("type", "action")
 
     local normalAction = BARS[barID].firstAction + buttonIndex - 1
@@ -150,6 +172,17 @@ local function CreateButton(header, barID, buttonIndex)
             RefreshButton(self)
         end
     end)
+
+    -- Use Blizzard's standard action-button drag handlers. The button.action
+    -- field is refreshed whenever its secure form state changes, so drops and
+    -- pickups target the currently displayed action slot rather than the
+    -- overlapping Blizzard button.
+    if ActionButton_OnDragStart then
+        button:SetScript("OnDragStart", ActionButton_OnDragStart)
+    end
+    if ActionButton_OnReceiveDrag then
+        button:SetScript("OnReceiveDrag", ActionButton_OnReceiveDrag)
+    end
 
     local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
     if sourceButton then
@@ -189,6 +222,14 @@ local function ReassignBindings(barID)
                     SetOverrideBindingClick(header, false, key, customButton:GetName(), "LeftButton")
                 end
             end
+            GetButtonHotkey(customButton, barID, buttonIndex)
+            local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
+            if sourceButton and sourceButton.HotKey then
+                -- Keep the visible Blizzard bar's hint synchronized too. It is
+                -- revealed when the custom replacement is disabled.
+                sourceButton.HotKey:SetText(customButton.HotKey and customButton.HotKey:GetText() or "")
+                sourceButton.HotKey:SetShown(customButton.HotKey and customButton.HotKey:IsShown() or false)
+            end
         end
     end
 end
@@ -223,10 +264,17 @@ local function SetOriginalBarVisible(barID, visible)
         return
     end
 
-    if originalAlpha[barID] == nil then
-        originalAlpha[barID] = frame:GetAlpha()
+    if originalBarShown[barID] == nil then
+        originalBarShown[barID] = frame:IsShown()
     end
-    frame:SetAlpha(visible and originalAlpha[barID] or 0)
+
+    -- Alpha-zero frames still receive mouse and drag events. Hide the original
+    -- bar completely so it cannot steal drops from the custom buttons.
+    if visible then
+        frame:SetShown(originalBarShown[barID])
+    else
+        frame:Hide()
+    end
 end
 
 local function ConfigureBar(barID, enabled)
