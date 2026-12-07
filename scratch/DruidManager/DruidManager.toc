@@ -1,4 +1,4 @@
-## Interface: 11509
+## Interface: 16001
 ## Title: DruidManager
 ## Notes: Druid form-shifting helpers
 ## Author: avatarTCG
