@@ -1,0 +1,8 @@
+## Interface: 11509
+## Title: DruidManager
+## Notes: Druid form-shifting helpers
+## Author: avatarTCG
+## Version: 0.1.0
+## SavedVariables: DruidManagerDB
+
+DruidManager.lua
