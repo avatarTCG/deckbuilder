@@ -1,6 +1,6 @@
 -- DruidManager: standalone secure Cat/Bear action bars for WoW Forever.
--- The secure state flow and per-button action mapping follow Bartender4's
--- StateBar/ActionBar semantics, without a Bartender runtime dependency.
+-- Each enabled bar gets its own Bear/Cat action pages. The secure state and
+-- child-update flow follows Bartender4, without depending on Bartender/LAB.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
@@ -8,15 +8,21 @@ local BUTTONS_PER_BAR = 12
 local ACTIONS_PER_PAGE = 12
 local CAT_STATE = 7
 local BEAR_STATE = 9
-local MAX_ACTION_PAGE = 18
 
--- Visible Blizzard bar -> source frames, binding commands, and normal slots.
 local BARS = {
     [2] = { buttonPrefix = "MultiBarBottomLeftButton", barFrame = "MultiBarBottomLeft", bindingPrefix = "MULTIACTIONBAR1BUTTON", firstAction = 61 },
     [3] = { buttonPrefix = "MultiBarBottomRightButton", barFrame = "MultiBarBottomRight", bindingPrefix = "MULTIACTIONBAR2BUTTON", firstAction = 49 },
     [4] = { buttonPrefix = "MultiBarRightButton", barFrame = "MultiBarRight", bindingPrefix = "MULTIACTIONBAR3BUTTON", firstAction = 25 },
     [5] = { buttonPrefix = "MultiBarLeftButton", barFrame = "MultiBarLeft", bindingPrefix = "MULTIACTIONBAR4BUTTON", firstAction = 37 },
 }
+
+-- Requested dedicated action page assignments:
+-- Bar 2: Bear 11 / Cat 15; Bar 3: Bear 12 / Cat 16;
+-- Bar 4: Bear 13 / Cat 17; Bar 5: Bear 14 / Cat 18.
+local function GetFormPages(barID)
+    local offset = barID - 2
+    return 11 + offset, 15 + offset
+end
 
 local defaults = { enabledBars = { [2] = false, [3] = false, [4] = false, [5] = false } }
 local _, playerClass = UnitClass("player")
@@ -34,17 +40,24 @@ local function CopyDefaults(source, target)
     return target
 end
 
+local function ActionSlot(page, buttonIndex)
+    return (page - 1) * ACTIONS_PER_PAGE + buttonIndex
+end
+
 local function GetActionForState(barID, buttonIndex, state)
     state = tonumber(state) or 0
     if state == 0 then
         return BARS[barID].firstAction + buttonIndex - 1
     end
-    -- Bartender ActionBar:SetState(k, "action", (k - 1) * 12 + offsetid)
-    -- uses the received state as the actual action page. Cat/Bear states 7/9
-    -- therefore mean action pages 7/9 (slots 73-84 and 97-108), not new pages
-    -- 11-18. This deliberate shared mapping matches Bartender's semantics.
-    if state >= 1 and state <= MAX_ACTION_PAGE then
-        return (state - 1) * ACTIONS_PER_PAGE + buttonIndex
+    local bearPage, catPage = GetFormPages(barID)
+    if state == BEAR_STATE then
+        return ActionSlot(bearPage, buttonIndex)
+    elseif state == CAT_STATE then
+        return ActionSlot(catPage, buttonIndex)
+    end
+    -- Keep normal Blizzard action-page behavior for other states.
+    if state >= 1 and state <= 18 then
+        return ActionSlot(state, buttonIndex)
     end
 end
 
@@ -95,20 +108,22 @@ local function CreateButton(header, barID, buttonIndex)
         "ActionButtonTemplate, SecureActionButtonTemplate")
     button:RegisterForClicks("AnyDown", "AnyUp")
     button:RegisterForDrag("LeftButton", "RightButton")
-
     button:SetAttribute("type", "action")
     button:SetAttribute("state", "0")
-    -- Match Bartender's standard state/action table for every action page.
-    for page = 1, MAX_ACTION_PAGE do
-        button:SetAttribute("action-" .. page, (page - 1) * ACTIONS_PER_PAGE + buttonIndex)
+
+    -- Match Bartender's page-to-slot rule, then specialize stance states 7/9
+    -- per bar. The UI form state is not itself the action-page number here.
+    for page = 1, 18 do
+        button:SetAttribute("action-" .. page, ActionSlot(page, buttonIndex))
     end
     local normalAction = BARS[barID].firstAction + buttonIndex - 1
     button:SetAttribute("action-0", normalAction)
+    button:SetAttribute("action-" .. BEAR_STATE, GetActionForState(barID, buttonIndex, BEAR_STATE))
+    button:SetAttribute("action-" .. CAT_STATE, GetActionForState(barID, buttonIndex, CAT_STATE))
     button:SetAttribute("action", normalAction)
 
-    -- Bartender's LAB secure UpdateState resolves the state's type/action and
-    -- then asks the insecure side to refresh the button visuals. Implement the
-    -- same split with a restricted child update and a whitelisted CallMethod.
+    -- Secure child update chooses the page-specific slot. CallMethod is the
+    -- same secure/insecure visual-refresh bridge used by action-button libraries.
     button:SetAttribute("_childupdate-state", [[
         local state = tostring(message)
         local action = self:GetAttribute("action-" .. state)
@@ -118,8 +133,6 @@ local function CreateButton(header, barID, buttonIndex)
         self:CallMethod("RefreshActionButton")
     ]])
     button.RefreshActionButton = RefreshButton
-
-    -- Keep ActionButtonTemplate's original event/script handlers intact.
     button:HookScript("OnEvent", function(self, event)
         if event == "ACTIONBAR_SLOT_CHANGED" or event == "ACTIONBAR_UPDATE_COOLDOWN"
             or event == "ACTIONBAR_UPDATE_USABLE" or event == "PLAYER_ENTERING_WORLD" then
@@ -182,8 +195,8 @@ local function CreateCustomBar(barID)
         header.buttons[index] = CreateButton(header, barID, index)
     end
 
-    -- Bartender StateBar's _onstate-page additionally translates possess and
-    -- vehicle states before propagating the numeric state to child buttons.
+    -- Bartender StateBar pattern: translate special states, store the page,
+    -- and propagate it to child action buttons using the shared state channel.
     header:SetAttribute("_onstate-page", [[
         if newstate == "possess" or newstate == "dragon" or newstate == "11" then
             if HasVehicleActionBar() then
@@ -217,8 +230,7 @@ local function ConfigureBar(barID, enabled)
     local header = CreateCustomBar(barID)
     UnregisterStateDriver(header, "page")
     if enabled and playerClass == "DRUID" then
-        -- This is the Forever stance mapping in Bartender's ActionBars config:
-        -- Cat uses state 7 when bonusbar 1 applies; Bear state 9 on bonusbar 3.
+        -- Form conditionals match Bartender's WoW Forever Druid config.
         header:SetAttribute("state-page", "0")
         RegisterStateDriver(header, "page", "[bonusbar:1]7;[bonusbar:3]9;0")
         header:Show()
@@ -249,8 +261,6 @@ function DruidManager_ApplySettings()
     return true
 end
 
--- Run /druidmanagerdebug in-game to report the Blizzard form index, secure
--- page state, and first button's selected action for each enabled custom bar.
 SLASH_DRUIDMANAGERDEBUG1 = "/druidmanagerdebug"
 SlashCmdList.DRUIDMANAGERDEBUG = function()
     local formIndex = GetShapeshiftForm and GetShapeshiftForm() or "unavailable"
@@ -260,13 +270,10 @@ SlashCmdList.DRUIDMANAGERDEBUG = function()
         local header = headers[barID]
         if header and DruidManagerDB and DruidManagerDB.enabledBars[barID] then
             local button = header.buttons[1]
-            print(("bar %d: header state=%s, button state=%s, action=%s, Cat action=%s, Bear action=%s"):format(
-                barID,
-                tostring(header:GetAttribute("state")),
-                tostring(button:GetAttribute("state")),
-                tostring(button:GetAttribute("action")),
-                tostring(button:GetAttribute("action-" .. CAT_STATE)),
-                tostring(button:GetAttribute("action-" .. BEAR_STATE))))
+            local bearPage, catPage = GetFormPages(barID)
+            print(("bar %d: state=%s action=%s Bear page=%d slot=%d Cat page=%d slot=%d"):format(
+                barID, tostring(header:GetAttribute("state")), tostring(button:GetAttribute("action")),
+                bearPage, ActionSlot(bearPage, 1), catPage, ActionSlot(catPage, 1)))
         end
     end
 end

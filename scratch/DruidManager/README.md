@@ -1,15 +1,24 @@
 # DruidManager
 
-Standalone WoW Forever addon prototype that can replace Blizzard action bars 2–5 with custom Cat/Bear pages. DruidManager has no Bartender4 or LibActionButton runtime dependency.
+Standalone WoW Forever addon prototype that can replace Blizzard action bars 2–5 with custom Cat/Bear pages. DruidManager does not depend on Bartender4 or LibActionButton at runtime.
 
-## State mapping
+## Dedicated form pages
 
-The secure page flow and action-page mapping follow Bartender4. On WoW Forever, Bartender maps the Druid Cat form to state/page 7 (`[bonusbar:1]7`) and Bear form to state/page 9 (`[bonusbar:3]9`). Action page `k` maps button `i` to slot `(k - 1) * 12 + i`: Cat uses slots 73–84 and Bear uses 97–108. State 0 uses the selected Blizzard bar's regular slots. This is Bartender's shared page behavior; the Cat/Bear action pages are not independent per-bar slot ranges.
+Each selected bar has separate Bear and Cat action pages:
 
-The settings page is under **Options → AddOns → DruidManager**. Enable bars individually and change settings out of combat. Use `/druidmanagerdebug` in-game to print the current form index, bonus bar index, secure page state, and selected actions for enabled bars. To help diagnose a failure, share that output after running it once in normal form and once in Bear form.
+| Bar | Bear page | Cat page |
+| --- | ---: | ---: |
+| 2 | 11 | 15 |
+| 3 | 12 | 16 |
+| 4 | 13 | 17 |
+| 5 | 14 | 18 |
 
-Each button mirrors its Blizzard bar binding command; override click bindings route those keys to the custom button while its bar is enabled. Blizzard bindings are not rewritten.
+A page `p` uses action slots `(p - 1) * 12 + 1` through `(p - 1) * 12 + 12`. For example, Bar 2 Bear is slots 121–132, Bar 3 Bear 133–144, Bar 2 Cat 169–180, and Bar 5 Cat 205–216. Normal form uses the enabled Blizzard bar's original slots.
 
-## Validation
+The secure form driver follows WoW Forever's Druid stance conditionals: Cat is state 7 (`bonusbar:1`), Bear is state 9 (`bonusbar:3`). DruidManager translates those form states to each bar's dedicated action-page slot mapping. Settings are under **Options → AddOns → DruidManager**; change them out of combat.
 
-The action/state mapping and secure handler were aligned by inspection against Bartender4's `StateBar.lua` and `ActionBar.lua`. This repository environment cannot run the WoW Forever client, so an actual in-game secure-state transition has not yet been validated. Confirm the `/druidmanagerdebug` state changes from 0 to 9 and the action from the bar's normal slot to 97 when entering Bear form; if not, send the printed output along with any Lua error messages.
+Use `/druidmanagerdebug` in-game in normal, Bear, and Cat forms. It reports the active secure state/action and the dedicated page/slot mapping for each enabled bar. The expected bar 2 first-button actions are normal 61, Bear 121, Cat 169; bar 3 are 49, 133, 181; bar 4 are 25, 145, 193; bar 5 are 37, 157, 205.
+
+## In-game validation
+
+This repository environment cannot run the WoW Forever client. After reloading the addon, test each form with populated abilities on these different pages. Confirm a drag/drop into one bar/form does not alter another page. If a form page fails to switch or drops still duplicate, paste `/druidmanagerdebug` output for normal/Bear/Cat along with any Lua errors.
