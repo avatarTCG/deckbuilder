@@ -67,7 +67,6 @@ local function CreateStateHeader(barID)
         UIParent,
         "SecureHandlerStateTemplate"
     )
-    header:SetAttribute("barID", barID)
 
     for buttonIndex = 1, ACTIONS_PER_PAGE do
         local button = _G[bar.buttonPrefix .. buttonIndex]
@@ -117,13 +116,11 @@ local function ConfigureBar(barID, enabled)
         RegisterStateDriver(header, "form", "[bonusbar:1]cat;[bonusbar:3]bear;normal")
     else
         -- Restore the bar's normal action slots when disabled or on non-Druids.
-        if not InCombatLockdown() then
-            local bar = BARS[barID]
-            for buttonIndex = 1, ACTIONS_PER_PAGE do
-                local button = _G[bar.buttonPrefix .. buttonIndex]
-                if button then
-                    button:SetAttribute("action", bar.firstAction + buttonIndex - 1)
-                end
+        local bar = BARS[barID]
+        for buttonIndex = 1, ACTIONS_PER_PAGE do
+            local button = _G[bar.buttonPrefix .. buttonIndex]
+            if button then
+                button:SetAttribute("action", bar.firstAction + buttonIndex - 1)
             end
         end
     end
@@ -140,8 +137,30 @@ function DruidManager_ApplySettings()
     return true
 end
 
+local function SetCheckboxLabel(checkbox, text)
+    -- Classic checkbutton templates expose the label through a named global;
+    -- newer templates may also expose it as checkbox.Text.
+    local label = checkbox.Text or _G[checkbox:GetName() .. "Text"]
+    if label then
+        label:SetText(text)
+    end
+end
+
+local function RegisterOptionsPanel(panel)
+    -- WoW Forever currently uses the classic Interface Options API. Keep the
+    -- Settings API path as a compatibility fallback for clients that provide it.
+    if InterfaceOptions_AddCategory then
+        InterfaceOptions_AddCategory(panel)
+    elseif Settings and Settings.RegisterCanvasLayoutCategory then
+        local category = Settings.RegisterCanvasLayoutCategory(panel, ADDON_NAME)
+        Settings.RegisterAddOnCategory(category)
+    else
+        print(ADDON_NAME .. ": This client does not expose an addon options API.")
+    end
+end
+
 local function CreateOptions()
-    local panel = CreateFrame("Frame", "DruidManagerOptionsPanel", InterfaceOptionsFramePanelContainer)
+    local panel = CreateFrame("Frame", "DruidManagerOptionsPanel", UIParent)
     panel.name = ADDON_NAME
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -157,9 +176,10 @@ local function CreateOptions()
     panel.checkButtons = {}
     local previous
     for _, barID in ipairs(BAR_IDS) do
+        local checkboxName = "DruidManagerActionBar" .. barID .. "Check"
         local checkbox = CreateFrame(
             "CheckButton",
-            "DruidManagerActionBar" .. barID .. "Check",
+            checkboxName,
             panel,
             "InterfaceOptionsCheckButtonTemplate"
         )
@@ -168,7 +188,7 @@ local function CreateOptions()
         else
             checkbox:SetPoint("TOPLEFT", description, "BOTTOMLEFT", -4, -12)
         end
-        checkbox.Text:SetText("Enable form pages for Action Bar " .. barID)
+        SetCheckboxLabel(checkbox, "Enable form pages for Action Bar " .. barID)
         checkbox.tooltipText = "Give this bar separate Cat and Bear action slots."
         checkbox:SetScript("OnClick", function(self)
             if InCombatLockdown() then
@@ -190,7 +210,7 @@ local function CreateOptions()
         end
     end)
 
-    InterfaceOptions_AddCategory(panel)
+    RegisterOptionsPanel(panel)
     return panel
 end
 
