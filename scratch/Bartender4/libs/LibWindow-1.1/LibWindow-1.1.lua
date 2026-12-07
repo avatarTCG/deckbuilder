@@ -7,7 +7,6 @@ Documentation: http://old.wowace.com/wiki/LibWindow-1.1
 SVN: http://svn.wowace.com/root/trunk/WindowLib/Window-1.0
 Description: A library that handles the basics of "window" style frames: scaling, smart position saving, dragging..
 Dependencies: none
-License: Public Domain
 ]]
 
 local MAJOR = "LibWindow-1.1"

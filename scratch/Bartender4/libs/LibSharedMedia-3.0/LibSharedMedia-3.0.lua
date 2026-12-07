@@ -7,7 +7,6 @@ Inspired By: SurfaceLib by Haste/Otravi (troeks@gmail.com)
 Website: https://www.curseforge.com/wow/addons/libsharedmedia-3-0
 Description: Shared handling of media data (fonts, sounds, textures, ...) between addons.
 Dependencies: LibStub, CallbackHandler-1.0
-License: LGPL v2.1
 ]]
 
 local MAJOR, MINOR = "LibSharedMedia-3.0", 12000005 -- 12.0.0 v5 / increase manually on changes
