@@ -1,18 +1,24 @@
 # DruidManager
 
-Initial addon scaffold for WoW Forever, beginning with feature 3: form-specific pages for action bars 2–5.
+WoW Forever addon prototype, beginning with form-specific pages for action bars 2–5.
 
-## Current contents
+## Feature 3: form-specific pages
 
-- `DruidManager.toc` declares the addon and saved-variable database.
-- `DruidManager.lua` adds an **Options → AddOns → DruidManager** settings panel with independent checkboxes for action bars 2, 3, 4, and 5. Settings persist in `DruidManagerDB`.
+The Options → AddOns → DruidManager panel has independent checkboxes for Blizzard action bars 2, 3, 4, and 5. Settings persist in `DruidManagerDB`.
 
-## Paging design
+When enabled on a Druid, each selected bar switches its 12 secure action buttons to its own Cat and Bear action slots. The normal Blizzard action slots are restored when the option is disabled. Slot mapping follows the legacy Blizzard layout used in WoW Forever:
 
-Bartender4's `StateBar.lua` is the reference for stance conditions and secure state-driver usage. It maps Druid Cat form to `bonusbar:1` and Bear form to `bonusbar:3` for the WoW Forever game type. Its secure state-header pattern lets the game react to form changes during combat without insecure addon code modifying protected buttons in combat.
+- Bar 2: bottom-left buttons, normal slots 61–72
+- Bar 3: bottom-right buttons, normal slots 25–36
+- Bar 4: right buttons, normal slots 37–48
+- Bar 5: left buttons, normal slots 49–60
 
-DruidManager should use that general secure-state approach, not copy Bartender4's full bar framework. Before applying page mappings to Blizzard's action bars, verify the Forever client’s action-slot/page limits and the protected-button layout: Cat/Bear bonus pages may already be occupied by Blizzard’s own form paging. Settings are persisted now; form-page switching is not wired up yet, intentionally avoiding action-bar changes that could conflict with Blizzard’s secure paging or break in combat.
+## Bartender4 basis and secure combat behavior
 
-## Combat safety
+This uses Bartender4's `StateBar.lua` approach: form changes are detected with a registered secure state driver using Forever's Druid bonusbar indexes (`[bonusbar:1]` for Cat and `[bonusbar:3]` for Bear). Each selected Blizzard bar has its own `SecureHandlerStateTemplate` state header and frame references to its action buttons. Its secure `_onstate-form` handler changes the buttons' `action` attributes to the appropriate action slots, so form switching continues to work during combat without insecure addon code modifying protected buttons.
 
-Options may only reconfigure protected action-bar state outside combat. Once implemented, form changes should be handled by pre-registered secure state drivers so the switch itself continues to work in combat. This scaffold rejects option changes made during combat and leaves the existing action bars untouched.
+The custom action pages start at page 11 (action slots 121–216 across the four bars), above Blizzard's stock pages and Bartender4's commonly used Cat/Bear pages 7 and 9. Assign actions to these extra action slots using an action-bar addon or another supported action-slot editor before relying on them; this prototype does not add a drag/drop bar editor. Configure the checkboxes out of combat: protected action-button changes are locked during combat.
+
+## Other planned features
+
+Mana visibility and form-resource display are not implemented yet.

@@ -1,9 +1,26 @@
--- DruidManager: initial settings scaffold for form-aware action bars.
--- Protected action attributes must only be configured out of combat or by
--- secure state handlers. See README.md for the paging design notes.
+-- DruidManager: secure Cat/Bear paging for Blizzard action bars 2-5.
+-- Stance changes are applied by secure state handlers so they remain usable
+-- during combat. Configuration changes themselves are only applied out of combat.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
+
+-- Match Blizzard's classic action-bar slot layout. Bar numbers here are the
+-- visible bars after the main action bar: 2=bottom-left, 3=bottom-right,
+-- 4=right, 5=left.
+local BARS = {
+    [2] = { buttonPrefix = "MultiBarBottomLeftButton", firstAction = 61 },
+    [3] = { buttonPrefix = "MultiBarBottomRightButton", firstAction = 25 },
+    [4] = { buttonPrefix = "MultiBarRightButton", firstAction = 37 },
+    [5] = { buttonPrefix = "MultiBarLeftButton", firstAction = 49 },
+}
+
+-- Reserve distinct action-slot pages for each enabled bar. Bartender's
+-- ActionBar supports states through page 18; these form pages start after the
+-- stock 1-10 pages so that they don't overlap Blizzard's own form pages or
+-- Bartender's customary 7/9 Cat/Bear pages.
+local FIRST_CUSTOM_PAGE = 11
+local ACTIONS_PER_PAGE = 12
 
 local defaults = {
     enabledBars = {
@@ -13,6 +30,9 @@ local defaults = {
         [5] = false,
     },
 }
+
+local _, playerClass = UnitClass("player")
+local stateHeaders = {}
 
 local function CopyDefaults(source, target)
     if type(target) ~= "table" then
@@ -28,6 +48,98 @@ local function CopyDefaults(source, target)
     return target
 end
 
+local function GetPageStarts(barID)
+    local catPage = FIRST_CUSTOM_PAGE + ((barID - 2) * 2)
+    local catStart = ((catPage - 1) * ACTIONS_PER_PAGE) + 1
+    local bearStart = catStart + ACTIONS_PER_PAGE
+    return catStart, bearStart
+end
+
+local function CreateStateHeader(barID)
+    if stateHeaders[barID] then
+        return stateHeaders[barID]
+    end
+
+    local bar = BARS[barID]
+    local header = CreateFrame(
+        "Frame",
+        "DruidManagerBar" .. barID .. "State",
+        UIParent,
+        "SecureHandlerStateTemplate"
+    )
+    header:SetAttribute("barID", barID)
+
+    for buttonIndex = 1, ACTIONS_PER_PAGE do
+        local button = _G[bar.buttonPrefix .. buttonIndex]
+        if not button then
+            print(ADDON_NAME .. ": Could not find " .. bar.buttonPrefix .. buttonIndex .. ".")
+            return nil
+        end
+        header:SetFrameRef("button" .. buttonIndex, button)
+    end
+
+    local catStart, bearStart = GetPageStarts(barID)
+    local stateSnippet = ([=[
+        local state = newstate
+        local firstAction
+        if state == "cat" then
+            firstAction = %d
+        elseif state == "bear" then
+            firstAction = %d
+        else
+            firstAction = %d
+        end
+
+        for buttonIndex = 1, 12 do
+            local button = self:GetFrameRef("button" .. buttonIndex)
+            if button then
+                button:SetAttribute("action", firstAction + buttonIndex - 1)
+            end
+        end
+    ]=]):format(catStart, bearStart, bar.firstAction)
+
+    header:SetAttribute("_onstate-form", stateSnippet)
+    stateHeaders[barID] = header
+    return header
+end
+
+local function ConfigureBar(barID, enabled)
+    local header = CreateStateHeader(barID)
+    if not header then
+        return
+    end
+
+    UnregisterStateDriver(header, "form")
+    if enabled and playerClass == "DRUID" then
+        -- These are the same Forever Druid bonusbar indexes used by
+        -- Bartender4: Cat=1, Bear=3. The state transition runs securely,
+        -- including while the player is in combat.
+        RegisterStateDriver(header, "form", "[bonusbar:1]cat;[bonusbar:3]bear;normal")
+    else
+        -- Restore the bar's normal action slots when disabled or on non-Druids.
+        if not InCombatLockdown() then
+            local bar = BARS[barID]
+            for buttonIndex = 1, ACTIONS_PER_PAGE do
+                local button = _G[bar.buttonPrefix .. buttonIndex]
+                if button then
+                    button:SetAttribute("action", bar.firstAction + buttonIndex - 1)
+                end
+            end
+        end
+    end
+end
+
+function DruidManager_ApplySettings()
+    if InCombatLockdown() then
+        return false
+    end
+
+    for _, barID in ipairs(BAR_IDS) do
+        ConfigureBar(barID, DruidManagerDB.enabledBars[barID])
+    end
+    return true
+end
+
 local function CreateOptions()
     local panel = CreateFrame("Frame", "DruidManagerOptionsPanel", InterfaceOptionsFramePanelContainer)
     panel.name = ADDON_NAME
@@ -40,7 +152,7 @@ local function CreateOptions()
     description:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     description:SetPoint("RIGHT", panel, "RIGHT", -16, 0)
     description:SetJustifyH("LEFT")
-    description:SetText("Choose which action bars should use dedicated Cat and Bear pages.")
+    description:SetText("Choose which action bars get their own Cat and Bear action pages.")
 
     panel.checkButtons = {}
     local previous
@@ -57,17 +169,16 @@ local function CreateOptions()
             checkbox:SetPoint("TOPLEFT", description, "BOTTOMLEFT", -4, -12)
         end
         checkbox.Text:SetText("Enable form pages for Action Bar " .. barID)
-        checkbox.tooltipText = "Allow DruidManager to page this action bar in Cat and Bear form."
+        checkbox.tooltipText = "Give this bar separate Cat and Bear action slots."
         checkbox:SetScript("OnClick", function(self)
-            DruidManagerDB.enabledBars[barID] = self:GetChecked() and true or false
-            -- Secure action-bar state cannot be reconfigured during combat.
             if InCombatLockdown() then
                 self:SetChecked(not self:GetChecked())
-                DruidManagerDB.enabledBars[barID] = self:GetChecked() and true or false
                 print(ADDON_NAME .. ": Change action-bar options out of combat.")
-            else
-                DruidManager_ApplySettings()
+                return
             end
+
+            DruidManagerDB.enabledBars[barID] = self:GetChecked() and true or false
+            DruidManager_ApplySettings()
         end)
         panel.checkButtons[barID] = checkbox
         previous = checkbox
@@ -83,23 +194,18 @@ local function CreateOptions()
     return panel
 end
 
-function DruidManager_ApplySettings()
-    -- Form paging will be installed via secure state drivers in the next step.
-    -- This function is deliberately an out-of-combat-only hook so UI options
-    -- cannot mutate protected action buttons during combat.
-    if InCombatLockdown() then
-        return
-    end
-end
-
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
-loader:SetScript("OnEvent", function(self, _, name)
-    if name ~= ADDON_NAME then
-        return
+loader:RegisterEvent("PLAYER_LOGIN")
+loader:SetScript("OnEvent", function(self, event, name)
+    if event == "ADDON_LOADED" then
+        if name ~= ADDON_NAME then
+            return
+        end
+        DruidManagerDB = CopyDefaults(defaults, DruidManagerDB)
+        CreateOptions()
+    elseif event == "PLAYER_LOGIN" then
+        DruidManager_ApplySettings()
+        self:UnregisterEvent("PLAYER_LOGIN")
     end
-
-    DruidManagerDB = CopyDefaults(defaults, DruidManagerDB)
-    CreateOptions()
-    self:UnregisterEvent("ADDON_LOADED")
 end)
