@@ -1,52 +1,25 @@
--- DruidManager: standalone secure action bars for WoW Forever.
--- The page/action-button flow follows Bartender4's StateBar/ActionBar design,
--- implemented without a Bartender or LibActionButton runtime dependency.
+-- DruidManager: standalone secure Cat/Bear action bars for WoW Forever.
+-- The secure state flow and per-button page mapping follow Bartender4's
+-- StateBar/ActionBar semantics, without a Bartender runtime dependency.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
 local BUTTONS_PER_BAR = 12
 local ACTIONS_PER_PAGE = 12
 local FIRST_CUSTOM_ACTION_PAGE = 11
-
--- Use Bartender's canonical Druid stance-state IDs (Cat 7, Bear 9). The
--- action slots remain separate per custom bar, independent of the state IDs.
 local CAT_STATE = 7
 local BEAR_STATE = 9
 
 local BARS = {
-    [2] = {
-        buttonPrefix = "MultiBarBottomLeftButton",
-        barFrame = "MultiBarBottomLeft",
-        bindingPrefix = "MULTIACTIONBAR1BUTTON",
-        firstAction = 61,
-    },
-    [3] = {
-        buttonPrefix = "MultiBarBottomRightButton",
-        barFrame = "MultiBarBottomRight",
-        bindingPrefix = "MULTIACTIONBAR2BUTTON",
-        firstAction = 49,
-    },
-    [4] = {
-        buttonPrefix = "MultiBarRightButton",
-        barFrame = "MultiBarRight",
-        bindingPrefix = "MULTIACTIONBAR3BUTTON",
-        firstAction = 25,
-    },
-    [5] = {
-        buttonPrefix = "MultiBarLeftButton",
-        barFrame = "MultiBarLeft",
-        bindingPrefix = "MULTIACTIONBAR4BUTTON",
-        firstAction = 37,
-    },
+    [2] = { buttonPrefix = "MultiBarBottomLeftButton", barFrame = "MultiBarBottomLeft", bindingPrefix = "MULTIACTIONBAR1BUTTON", firstAction = 61 },
+    [3] = { buttonPrefix = "MultiBarBottomRightButton", barFrame = "MultiBarBottomRight", bindingPrefix = "MULTIACTIONBAR2BUTTON", firstAction = 49 },
+    [4] = { buttonPrefix = "MultiBarRightButton", barFrame = "MultiBarRight", bindingPrefix = "MULTIACTIONBAR3BUTTON", firstAction = 25 },
+    [5] = { buttonPrefix = "MultiBarLeftButton", barFrame = "MultiBarLeft", bindingPrefix = "MULTIACTIONBAR4BUTTON", firstAction = 37 },
 }
 
-local defaults = {
-    enabledBars = { [2] = false, [3] = false, [4] = false, [5] = false },
-}
-
+local defaults = { enabledBars = { [2] = false, [3] = false, [4] = false, [5] = false } }
 local _, playerClass = UnitClass("player")
-local headers = {}
-local originalBarShown = {}
+local headers, originalBarShown = {}, {}
 
 local function CopyDefaults(source, target)
     if type(target) ~= "table" then target = {} end
@@ -61,33 +34,31 @@ local function CopyDefaults(source, target)
 end
 
 local function GetBarActions(barID, buttonIndex)
-    local customPage = FIRST_CUSTOM_ACTION_PAGE + ((barID - 2) * 2)
-    local catAction = (customPage - 1) * ACTIONS_PER_PAGE + buttonIndex
-    local bearAction = customPage * ACTIONS_PER_PAGE + buttonIndex
-    local normalAction = BARS[barID].firstAction + buttonIndex - 1
-    return normalAction, catAction, bearAction
+    local catPage = FIRST_CUSTOM_ACTION_PAGE + ((barID - 2) * 2)
+    local bearPage = catPage + 1
+    return BARS[barID].firstAction + buttonIndex - 1,
+        (catPage - 1) * ACTIONS_PER_PAGE + buttonIndex,
+        (bearPage - 1) * ACTIONS_PER_PAGE + buttonIndex
 end
 
 local function RefreshButton(button)
-    local action = button:GetAttribute("action")
-    button.action = action
-
+    button.action = button:GetAttribute("action") or 0
     if ActionButton_Update then
         ActionButton_Update(button)
         return
     end
-
+    local action = button.action
     local icon = button.icon or button.Icon
-    local texture = action and GetActionTexture(action)
+    local texture = action > 0 and GetActionTexture(action)
     if icon then
         icon:SetTexture(texture)
         if texture then icon:Show() else icon:Hide() end
     end
     if button.Count then
-        local count = action and HasAction(action) and GetActionCount(action) or 0
+        local count = action > 0 and HasAction(action) and GetActionCount(action) or 0
         button.Count:SetText(count and count > 1 and count or "")
     end
-    if button.cooldown and action and HasAction(action) and ActionButton_UpdateCooldown then
+    if button.cooldown and action > 0 and HasAction(action) and ActionButton_UpdateCooldown then
         ActionButton_UpdateCooldown(button)
     elseif button.cooldown then
         button.cooldown:Hide()
@@ -100,9 +71,7 @@ local function RefreshHotkey(button, barID, buttonIndex)
     local keys = { GetBindingKey(BARS[barID].bindingPrefix .. buttonIndex) }
     local labels = {}
     for _, key in ipairs(keys) do
-        if key and key ~= "" then
-            labels[#labels + 1] = GetBindingText(key, "KEY_")
-        end
+        if key and key ~= "" then labels[#labels + 1] = GetBindingText(key, "KEY_") end
     end
     if #labels > 0 then
         hotkey:SetText(table.concat(labels, ", "))
@@ -123,14 +92,20 @@ local function CreateButton(header, barID, buttonIndex)
     local normalAction, catAction, bearAction = GetBarActions(barID, buttonIndex)
     button:SetAttribute("type", "action")
     button:SetAttribute("state", 0)
+
+    -- Bartender ActionBar maps every numeric page state k to action page k:
+    -- (k - 1) * 12 + buttonOffset. Preserve that complete mapping, then route
+    -- the Cat/Bear stance states to this bar's distinct custom action pages.
     button:SetAttribute("action-0", normalAction)
+    for page = 1, 18 do
+        button:SetAttribute("action-" .. page, (page - 1) * ACTIONS_PER_PAGE + buttonIndex)
+    end
     button:SetAttribute("action-" .. CAT_STATE, catAction)
     button:SetAttribute("action-" .. BEAR_STATE, bearAction)
     button:SetAttribute("action", normalAction)
 
-    -- Bartender's LAB child update runs secure UpdateState then updates the
-    -- button outside the restricted snippet. This is the minimal native
-    -- equivalent for action buttons with action-only state mappings.
+    -- Native secure equivalent of LibActionButton's _childupdate-state:
+    -- select mapped type/action from the received state, then update visuals.
     button:SetAttribute("_childupdate-state", [[
         local state = tostring(message)
         local action = self:GetAttribute("action-" .. state)
@@ -142,11 +117,8 @@ local function CreateButton(header, barID, buttonIndex)
     button.RefreshActionButton = RefreshButton
 
     button:HookScript("OnEvent", function(self, event)
-        if event == "ACTIONBAR_SLOT_CHANGED"
-            or event == "ACTIONBAR_UPDATE_COOLDOWN"
-            or event == "ACTIONBAR_UPDATE_USABLE"
-            or event == "PLAYER_ENTERING_WORLD"
-        then
+        if event == "ACTIONBAR_SLOT_CHANGED" or event == "ACTIONBAR_UPDATE_COOLDOWN"
+            or event == "ACTIONBAR_UPDATE_USABLE" or event == "PLAYER_ENTERING_WORLD" then
             RefreshButton(self)
         end
     end)
@@ -178,19 +150,18 @@ local function ReassignBindings(barID)
     local header = headers[barID]
     if not header then return end
     ClearOverrideBindings(header)
-
     local prefix = BARS[barID].bindingPrefix
-    for buttonIndex = 1, BUTTONS_PER_BAR do
-        local button = header.buttons[buttonIndex]
+    for index = 1, BUTTONS_PER_BAR do
+        local button = header.buttons[index]
         if button then
-            local command = prefix .. buttonIndex
+            local command = prefix .. index
             for keyIndex = 1, select("#", GetBindingKey(command)) do
                 local key = select(keyIndex, GetBindingKey(command))
                 if key and key ~= "" then
                     SetOverrideBindingClick(header, false, key, button:GetName(), "LeftButton")
                 end
             end
-            RefreshHotkey(button, barID, buttonIndex)
+            RefreshHotkey(button, barID, index)
         end
     end
 end
@@ -202,15 +173,27 @@ local function CreateCustomBar(barID)
     header.buttons = {}
     header:SetFrameStrata("HIGH")
     header:SetAttribute("state", 0)
-    header:SetAttribute("state-page", "0")
-
-    for buttonIndex = 1, BUTTONS_PER_BAR do
-        header.buttons[buttonIndex] = CreateButton(header, barID, buttonIndex)
+    for index = 1, BUTTONS_PER_BAR do
+        header.buttons[index] = CreateButton(header, barID, index)
     end
 
-    -- Match Bartender StateBar: page driver updates the header state and
-    -- propagates it to every child action button using the "state" channel.
+    -- Match Bartender StateBar's _onstate-page: resolve special vehicle states,
+    -- store the active page and propagate it through the "state" child channel.
     header:SetAttribute("_onstate-page", [[
+        if newstate == "possess" or newstate == "dragon" or newstate == "11" then
+            if HasVehicleActionBar() then
+                newstate = GetVehicleBarIndex()
+            elseif HasOverrideActionBar() then
+                newstate = GetOverrideBarIndex()
+            elseif HasTempShapeshiftActionBar() then
+                newstate = GetTempShapeshiftBarIndex()
+            elseif HasBonusActionBar() then
+                newstate = GetBonusBarIndex()
+            else
+                newstate = nil
+            end
+            if not newstate then newstate = 12 end
+        end
         self:SetAttribute("state", newstate)
         control:ChildUpdate("state", newstate)
     ]])
@@ -221,9 +204,7 @@ end
 local function SetOriginalBarVisible(barID, visible)
     local frame = _G[BARS[barID].barFrame]
     if not frame then return end
-    if originalBarShown[barID] == nil then
-        originalBarShown[barID] = frame:IsShown()
-    end
+    if originalBarShown[barID] == nil then originalBarShown[barID] = frame:IsShown() end
     frame:SetShown(visible and originalBarShown[barID] or false)
 end
 
@@ -231,8 +212,9 @@ local function ConfigureBar(barID, enabled)
     local header = CreateCustomBar(barID)
     UnregisterStateDriver(header, "page")
     if enabled and playerClass == "DRUID" then
-        -- These are the exact form state IDs used in Bartender4's Forever
-        -- stance map: Cat=7, Bear=9. Action slots themselves stay per-bar.
+        -- Bartender Forever's ActionBars config uses stance state 7 for Cat,
+        -- 9 for Bear; the stance conditions are bonusbar 1 and bonusbar 3.
+        header:SetAttribute("state-page", "0")
         RegisterStateDriver(header, "page", "[bonusbar:1]7;[bonusbar:3]9;0")
         header:Show()
         SetOriginalBarVisible(barID, false)
@@ -242,9 +224,9 @@ local function ConfigureBar(barID, enabled)
         ClearOverrideBindings(header)
         SetOriginalBarVisible(barID, true)
         if not InCombatLockdown() then
-            for buttonIndex = 1, BUTTONS_PER_BAR do
-                local button = header.buttons[buttonIndex]
-                local normalAction = BARS[barID].firstAction + buttonIndex - 1
+            for index = 1, BUTTONS_PER_BAR do
+                local button = header.buttons[index]
+                local normalAction = BARS[barID].firstAction + index - 1
                 button:SetAttribute("action-0", normalAction)
                 button:SetAttribute("action", normalAction)
                 button:SetAttribute("state", 0)
