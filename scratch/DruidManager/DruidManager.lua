@@ -1,13 +1,16 @@
 -- DruidManager: custom secure Cat/Bear action bars for WoW Forever.
--- Form changes are handled by secure state drivers, while buttons use their
--- own state-specific action slots instead of changing Blizzard bar buttons.
+-- This follows Bartender4's StateBar/ActionBar flow: a secure page driver
+-- changes the bar state, the header propagates "state" to its children, and
+-- each secure action button resolves its action from its current state.
 
 local ADDON_NAME = ...
 local BAR_IDS = { 2, 3, 4, 5 }
 local BUTTONS_PER_BAR = 12
+local ACTIONS_PER_PAGE = 12
+local FIRST_CUSTOM_PAGE = 11
 
--- Visible Blizzard bar -> its button frames, binding commands, and default
--- action slots. This follows Bartender4's Blizzard bar mapping.
+-- Visible Blizzard bar -> source frames, Blizzard binding commands, and
+-- original action slots. The mappings match Bartender4's ActionBars module.
 local BARS = {
     [2] = {
         buttonPrefix = "MultiBarBottomLeftButton",
@@ -34,11 +37,6 @@ local BARS = {
         firstAction = 37,
     },
 }
-
--- Each custom bar gets separate Cat/Bear pages, following Bartender's
--- per-button action-state mapping. Pages 11-18 occupy action slots 121-216.
-local FIRST_CUSTOM_PAGE = 11
-local ACTIONS_PER_PAGE = 12
 
 local defaults = {
     enabledBars = {
@@ -67,42 +65,18 @@ local function CopyDefaults(source, target)
     return target
 end
 
-local function GetCustomPageActions(barID, buttonIndex)
+local function GetBarPages(barID)
     local catPage = FIRST_CUSTOM_PAGE + ((barID - 2) * 2)
-    local bearPage = catPage + 1
-    local catAction = ((catPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
-    local bearAction = ((bearPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
-    return catAction, bearAction
+    return catPage, catPage + 1
 end
 
-local function GetButtonHotkey(button, barID, buttonIndex)
-    local keys = { GetBindingKey(BARS[barID].bindingPrefix .. buttonIndex) }
-    local hotkey = button.HotKey or button.HotKeyText
-    if not hotkey then
-        return
-    end
-
-    if #keys == 0 then
-        hotkey:SetText(RANGE_INDICATOR or "")
-        hotkey:Hide()
-        return
-    end
-
-    local keyTexts = {}
-    for _, key in ipairs(keys) do
-        keyTexts[#keyTexts + 1] = GetBindingText(key, "KEY_")
-    end
-    hotkey:SetText(table.concat(keyTexts, ", "))
-    hotkey:Show()
-end
-
-local function RefreshButton(button)
+local function RefreshActionButton(button)
     local action = button:GetAttribute("action")
     button.action = action
 
     local icon = button.icon or button.Icon
+    local texture = action and GetActionTexture(action)
     if icon then
-        local texture = action and GetActionTexture(action)
         if texture then
             icon:SetTexture(texture)
             icon:Show()
@@ -126,11 +100,31 @@ local function RefreshButton(button)
     end
 end
 
+local function SetButtonHotkey(button, barID, buttonIndex)
+    local hotkey = button.HotKey or button.HotKeyText
+    if not hotkey then
+        return
+    end
+
+    local keys = { GetBindingKey(BARS[barID].bindingPrefix .. buttonIndex) }
+    if #keys == 0 then
+        hotkey:SetText(RANGE_INDICATOR or "")
+        hotkey:Hide()
+        return
+    end
+
+    local keyTexts = {}
+    for _, key in ipairs(keys) do
+        keyTexts[#keyTexts + 1] = GetBindingText(key, "KEY_")
+    end
+    hotkey:SetText(table.concat(keyTexts, ", "))
+    hotkey:Show()
+end
+
 local function CreateButton(header, barID, buttonIndex)
-    local name = "DruidManagerBar" .. barID .. "Button" .. buttonIndex
     local button = CreateFrame(
         "CheckButton",
-        name,
+        "DruidManagerBar" .. barID .. "Button" .. buttonIndex,
         header,
         "ActionButtonTemplate, SecureActionButtonTemplate"
     )
@@ -138,24 +132,32 @@ local function CreateButton(header, barID, buttonIndex)
     button:RegisterForDrag("LeftButton", "RightButton")
     button:SetAttribute("type", "action")
 
+    local catPage, bearPage = GetBarPages(barID)
     local normalAction = BARS[barID].firstAction + buttonIndex - 1
-    local catAction, bearAction = GetCustomPageActions(barID, buttonIndex)
-    button:SetAttribute("action-normal", normalAction)
-    button:SetAttribute("action-cat", catAction)
-    button:SetAttribute("action-bear", bearAction)
+    local catAction = ((catPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
+    local bearAction = ((bearPage - 1) * ACTIONS_PER_PAGE) + buttonIndex
+
+    -- Bartender's LAB buttons keep a type/action mapping per page state.
+    -- These secure attributes are the action-button equivalent: the child
+    -- state handler selects the mapped action when the header changes page.
+    button:SetAttribute("action-0", normalAction)
+    button:SetAttribute("action-" .. catPage, catAction)
+    button:SetAttribute("action-" .. bearPage, bearAction)
+    button:SetAttribute("state", "0")
     button:SetAttribute("action", normalAction)
 
-    -- Bartender-style child state: the header propagates its secure form state
-    -- and each custom secure button selects its corresponding action slot.
-    button:SetAttribute("_childupdate-form", [[
-        local action = self:GetAttribute("action-" .. message)
+    button:SetAttribute("_childupdate-state", [[
+        local state = message
+        local action = self:GetAttribute("action-" .. state)
+        self:SetAttribute("state", state)
+        self:SetAttribute("type", "action")
         self:SetAttribute("action", action)
         self:CallMethod("RefreshActionButton")
     ]])
-    button.RefreshActionButton = RefreshButton
+    button.RefreshActionButton = RefreshActionButton
 
     button:SetScript("OnEvent", function(self)
-        RefreshButton(self)
+        RefreshActionButton(self)
     end)
     for _, event in ipairs({
         "ACTIONBAR_SLOT_CHANGED",
@@ -166,17 +168,15 @@ local function CreateButton(header, barID, buttonIndex)
         button:RegisterEvent(event)
     end
 
-    button:SetScript("OnShow", RefreshButton)
+    button:SetScript("OnShow", RefreshActionButton)
     button:SetScript("OnAttributeChanged", function(self, attribute)
         if attribute == "action" then
-            RefreshButton(self)
+            RefreshActionButton(self)
         end
     end)
 
-    -- Use Blizzard's standard action-button drag handlers. The button.action
-    -- field is refreshed whenever its secure form state changes, so drops and
-    -- pickups target the currently displayed action slot rather than the
-    -- overlapping Blizzard button.
+    -- Blizzard drag handlers use button.action, refreshed above whenever
+    -- the secure page/state changes, so drag-and-drop targets the displayed slot.
     if ActionButton_OnDragStart then
         button:SetScript("OnDragStart", ActionButton_OnDragStart)
     end
@@ -186,7 +186,6 @@ local function CreateButton(header, barID, buttonIndex)
 
     local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
     if sourceButton then
-        button:ClearAllPoints()
         button:SetPoint("CENTER", sourceButton, "CENTER")
         button:SetSize(sourceButton:GetSize())
     else
@@ -196,7 +195,7 @@ local function CreateButton(header, barID, buttonIndex)
     end
 
     button:Show()
-    RefreshButton(button)
+    RefreshActionButton(button)
     return button
 end
 
@@ -210,25 +209,26 @@ local function ReassignBindings(barID)
         return
     end
 
+    -- Match Bartender4: override each Blizzard binding command with a click
+    -- binding to the corresponding custom button; do not rewrite user bindings.
     ClearOverrideBindings(header)
     local bindingPrefix = BARS[barID].bindingPrefix
     for buttonIndex = 1, BUTTONS_PER_BAR do
-        local customButton = header.buttons[buttonIndex]
-        if customButton then
+        local button = header.buttons[buttonIndex]
+        if button then
             local command = bindingPrefix .. buttonIndex
             for keyIndex = 1, select("#", GetBindingKey(command)) do
                 local key = select(keyIndex, GetBindingKey(command))
                 if key and key ~= "" then
-                    SetOverrideBindingClick(header, false, key, customButton:GetName(), "LeftButton")
+                    SetOverrideBindingClick(header, false, key, button:GetName(), "LeftButton")
                 end
             end
-            GetButtonHotkey(customButton, barID, buttonIndex)
+
+            SetButtonHotkey(button, barID, buttonIndex)
             local sourceButton = _G[BARS[barID].buttonPrefix .. buttonIndex]
-            if sourceButton and sourceButton.HotKey then
-                -- Keep the visible Blizzard bar's hint synchronized too. It is
-                -- revealed when the custom replacement is disabled.
-                sourceButton.HotKey:SetText(customButton.HotKey and customButton.HotKey:GetText() or "")
-                sourceButton.HotKey:SetShown(customButton.HotKey and customButton.HotKey:IsShown() or false)
+            if sourceButton and sourceButton.HotKey and button.HotKey then
+                sourceButton.HotKey:SetText(button.HotKey:GetText())
+                sourceButton.HotKey:SetShown(button.HotKey:IsShown())
             end
         end
     end
@@ -251,9 +251,13 @@ local function CreateCustomBar(barID)
         header.buttons[buttonIndex] = CreateButton(header, barID, buttonIndex)
     end
 
-    header:SetAttribute("_onstate-form", [[
-        control:ChildUpdate("form", newstate)
+    -- Bartender StateBar's page transition sets the header state then
+    -- propagates that page state to the action buttons.
+    header:SetAttribute("_onstate-page", [[
+        self:SetAttribute("state", newstate)
+        control:ChildUpdate("state", newstate)
     ]])
+
     headers[barID] = header
     return header
 end
@@ -267,22 +271,20 @@ local function SetOriginalBarVisible(barID, visible)
     if originalBarShown[barID] == nil then
         originalBarShown[barID] = frame:IsShown()
     end
-
-    -- Alpha-zero frames still receive mouse and drag events. Hide the original
-    -- bar completely so it cannot steal drops from the custom buttons.
-    if visible then
-        frame:SetShown(originalBarShown[barID])
-    else
-        frame:Hide()
-    end
+    frame:SetShown(visible and originalBarShown[barID] or false)
 end
 
 local function ConfigureBar(barID, enabled)
     local header = CreateCustomBar(barID)
-    UnregisterStateDriver(header, "form")
+    UnregisterStateDriver(header, "page")
 
     if enabled and playerClass == "DRUID" then
-        RegisterStateDriver(header, "form", "[bonusbar:1]cat;[bonusbar:3]bear;normal")
+        local catPage, bearPage = GetBarPages(barID)
+        -- Bartender registers a "page" driver and propagates its numeric page
+        -- through the secure "state" channel. Use the same Forever bonusbar
+        -- indexes and this bar's distinct Cat/Bear page IDs.
+        local driver = ("[bonusbar:1]%d;[bonusbar:3]%d;0"):format(catPage, bearPage)
+        RegisterStateDriver(header, "page", driver)
         header:Show()
         SetOriginalBarVisible(barID, false)
         ReassignBindings(barID)
@@ -291,13 +293,13 @@ local function ConfigureBar(barID, enabled)
         ClearOverrideBindings(header)
         SetOriginalBarVisible(barID, true)
         if not InCombatLockdown() then
-            local normalState = "normal"
             for buttonIndex = 1, BUTTONS_PER_BAR do
                 local button = header.buttons[buttonIndex]
                 local normalAction = BARS[barID].firstAction + buttonIndex - 1
+                button:SetAttribute("action-0", normalAction)
                 button:SetAttribute("action", normalAction)
-                button:SetAttribute("action-" .. normalState, normalAction)
-                RefreshButton(button)
+                button:SetAttribute("state", "0")
+                RefreshActionButton(button)
             end
         end
     end
