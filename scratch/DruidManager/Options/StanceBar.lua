@@ -5,10 +5,7 @@
 local _, DruidManager = ...
 local L = LibStub("AceLocale-3.0"):GetLocale("DruidManager")
 
--- module
 local StanceBarMod = DruidManager:GetModule("StanceBar")
-
--- fetch upvalues
 local ButtonBar = DruidManager.ButtonBar.prototype
 
 function StanceBarMod:SetupOptions()
@@ -33,19 +30,16 @@ function StanceBarMod:SetupOptions()
 				name = L["General Settings"],
 				cmdInline = true,
 				order = 1,
-				args = {
-					enabled = enabled,
-				}
-			}
+				args = { enabled = enabled },
+			},
 		}
 
 		self.options = {
-			order = 30,
+			order = 10,
 			type = "group",
 			name = L["Stance Bar"],
 			desc = L["Manages the Stance/Form buttons"],
 			childGroups = "tab",
-			disabled = function(info) return GetNumShapeshiftForms() == 0 end,
 		}
 		DruidManager:RegisterActionBarOptions("StanceBar", self.options)
 	end

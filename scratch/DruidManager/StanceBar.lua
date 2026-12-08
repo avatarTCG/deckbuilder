@@ -4,25 +4,19 @@
 ]]
 local _, DruidManager = ...
 local L = LibStub("AceLocale-3.0"):GetLocale("DruidManager")
--- register module
 local StanceBarMod = DruidManager:NewModule("StanceBar", "AceEvent-3.0")
 
--- fetch upvalues
 local ButtonBar = DruidManager.ButtonBar.prototype
-
--- create prototype information
-local StanceBar = setmetatable({}, {__index = ButtonBar})
+local StanceBar = setmetatable({}, { __index = ButtonBar })
 local StanceButtonPrototype = CreateFrame("CheckButton")
-local StanceButton_MT = {__index = StanceButtonPrototype}
+local StanceButton_MT = { __index = StanceButtonPrototype }
 
 local Masque = LibStub("Masque", true)
 local KeyBound = LibStub("LibKeyBound-1.0")
 
 local defaults = { profile = DruidManager.Util:Merge({
 	enabled = true,
-	position = {
-		scale = 1.5,
-	},
+	position = { scale = 1.5 },
 	hidehotkey = true,
 }, DruidManager.ButtonBar.defaults) }
 
@@ -33,11 +27,10 @@ end
 
 function StanceBarMod:OnEnable()
 	if not self.bar then
-		self.bar = setmetatable(DruidManager.ButtonBar:Create("StanceBar", self.db.profile, L["Stance Bar"]), {__index = StanceBar})
+		self.bar = setmetatable(DruidManager.ButtonBar:Create("StanceBar", self.db.profile, L["Stance Bar"]), { __index = StanceBar })
 		self.bar:SetScript("OnEvent", StanceBar.OnEvent)
 	end
 	self.bar:Enable()
-
 	self:ToggleOptions()
 	self.bar:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self.bar:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
@@ -47,11 +40,6 @@ function StanceBarMod:OnEnable()
 	self.bar:RegisterEvent("UPDATE_SHAPESHIFT_USABLE")
 	self.bar:RegisterEvent("UPDATE_SHAPESHIFT_COOLDOWN")
 	self.bar:RegisterEvent("PLAYER_REGEN_ENABLED")
-	if not DruidManager.GameType.ClassicEra then
-		self.bar:RegisterEvent("UPDATE_VEHICLE_ACTIONBAR")
-		self.bar:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR")
-		self.bar:RegisterEvent("UPDATE_POSSESS_BAR")
-	end
 	self:RegisterEvent("UPDATE_BINDINGS", "ReassignBindings")
 	self:ReassignBindings()
 	self:ApplyConfig()
@@ -62,21 +50,17 @@ StanceBarMod.button_count = 10
 function StanceBarMod:ApplyConfig()
 	if not self:IsEnabled() then return end
 	self.bar:ApplyConfig(self.db.profile)
-
-	if GetNumShapeshiftForms() == 0 then
-		self:Disable()
-	end
 end
 
 function StanceBarMod:ReassignBindings()
-	if InCombatLockdown() then return end
-	if not self.bar or not self.bar.buttons then return end
+	if InCombatLockdown() or not self.bar or not self.bar.buttons then return end
 	ClearOverrideBindings(self.bar)
 	for i = 1, min(#self.bar.buttons, 10) do
-		local button, real_button = ("SHAPESHIFTBUTTON%d"):format(i), ("BT4StanceButton%d"):format(i)
-		for k=1, select('#', GetBindingKey(button)) do
+		local button = ("SHAPESHIFTBUTTON%d"):format(i)
+		local realButton = ("BT4StanceButton%d"):format(i)
+		for k = 1, select("#", GetBindingKey(button)) do
 			local key = select(k, GetBindingKey(button))
-			SetOverrideBindingClick(self.bar, false, key, real_button)
+			SetOverrideBindingClick(self.bar, false, key, realButton)
 		end
 	end
 end
@@ -84,72 +68,40 @@ end
 function StanceButtonPrototype:Update()
 	if not self:IsShown() then return end
 	local id = self:GetID()
-	local texture, isActive, isCastable, spellID = GetShapeshiftFormInfo(id)
-
+	local texture, isActive, isCastable = GetShapeshiftFormInfo(id)
 	self.icon:SetTexture(texture)
-
-	-- manage cooldowns
-	if texture then
-		self.cooldown:Show()
-	else
-		self.cooldown:Hide()
-	end
+	self.cooldown:SetShown(texture ~= nil)
 	local start, duration, enable = GetShapeshiftFormCooldown(id)
 	CooldownFrame_Set(self.cooldown, start, duration, enable)
-
-	if isActive then
-		self:SetChecked(true)
-	else
-		self:SetChecked(false)
-	end
-
-	if isCastable then
-		self.icon:SetVertexColor(1.0, 1.0, 1.0)
-	else
-		self.icon:SetVertexColor(0.4, 0.4, 0.4)
-	end
-
+	self:SetChecked(isActive)
+	self.icon:SetVertexColor(isCastable and 1 or 0.4, isCastable and 1 or 0.4, isCastable and 1 or 0.4)
 	self:UpdateHotkeys()
 end
 
 function StanceButtonPrototype:UpdateHotkeys()
 	local key = self:GetHotkey() or ""
-	local hotkey = self.hotkey
-
 	if key == "" or self.parent.config.hidehotkey then
-		hotkey:Hide()
+		self.hotkey:Hide()
 	else
-		hotkey:SetText(key)
-		hotkey:Show()
+		self.hotkey:SetText(key)
+		self.hotkey:Show()
 	end
 end
 
 function StanceButtonPrototype:GetHotkey()
-	local key = GetBindingKey(format("SHAPESHIFTBUTTON%d", self:GetID())) or GetBindingKey("CLICK "..self:GetName()..":LeftButton")
+	local key = GetBindingKey(format("SHAPESHIFTBUTTON%d", self:GetID())) or GetBindingKey("CLICK " .. self:GetName() .. ":LeftButton")
 	return key and KeyBound:ToShortKey(key)
 end
 
 function StanceButtonPrototype:GetBindings()
-	local keys, binding = ""
-
-	binding = format("SHAPESHIFTBUTTON%d", self:GetID())
-	for i = 1, select('#', GetBindingKey(binding)) do
-		local hotKey = select(i, GetBindingKey(binding))
-		if keys ~= "" then
-			keys = keys .. ', '
+	local keys = ""
+	for _, binding in ipairs({ format("SHAPESHIFTBUTTON%d", self:GetID()), "CLICK " .. self:GetName() .. ":LeftButton" }) do
+		for i = 1, select("#", GetBindingKey(binding)) do
+			local hotKey = select(i, GetBindingKey(binding))
+			if keys ~= "" then keys = keys .. ", " end
+			keys = keys .. GetBindingText(hotKey, "KEY_")
 		end
-		keys = keys .. GetBindingText(hotKey,'KEY_')
 	end
-
-	binding = "CLICK "..self:GetName()..":LeftButton"
-	for i = 1, select('#', GetBindingKey(binding)) do
-		local hotKey = select(i, GetBindingKey(binding))
-		if keys ~= "" then
-			keys = keys .. ', '
-		end
-		keys = keys.. GetBindingText(hotKey,'KEY_')
-	end
-
 	return keys
 end
 
@@ -158,24 +110,20 @@ function StanceButtonPrototype:SetKey(key)
 end
 
 function StanceButtonPrototype:ClearBindings()
-	local binding = format("SHAPESHIFTBUTTON%d", self:GetID())
-	while GetBindingKey(binding) do
-		SetBinding(GetBindingKey(binding), nil)
-	end
-
-	binding = "CLICK "..self:GetName()..":LeftButton"
-	while GetBindingKey(binding) do
-		SetBinding(GetBindingKey(binding), nil)
+	for _, binding in ipairs({ format("SHAPESHIFTBUTTON%d", self:GetID()), "CLICK " .. self:GetName() .. ":LeftButton" }) do
+		while GetBindingKey(binding) do
+			SetBinding(GetBindingKey(binding), nil)
+		end
 	end
 end
 
 local actionTmpl = "Stance Button %d (%s)"
 function StanceButtonPrototype:GetActionName()
 	local id = self:GetID()
-	local name = C_Spell.GetSpellName(select(4, GetShapeshiftFormInfo(id)))
+	local spellID = select(4, GetShapeshiftFormInfo(id))
+	local name = spellID and C_Spell.GetSpellName(spellID) or ""
 	return format(actionTmpl, id, name)
 end
-
 
 function StanceButtonPrototype:ClearSetPoint(...)
 	self:ClearAllPoints()
@@ -198,76 +146,55 @@ function StanceBarMod:CreateStanceButton(id)
 	button.hotkey = _G[button:GetName() .. "HotKey"]
 	button.normalTexture = button:GetNormalTexture()
 	button.normalTexture:SetTexture("")
---	button.checkedTexture = button:GetCheckedTexture()
---	button.checkedTexture:SetTexture("")
-
 	button.OnEnter = button:GetScript("OnEnter")
 	button:SetScript("OnEnter", onEnter)
-
 	if Masque then
-		local group = self.bar.MasqueGroup
-		button.MasqueButtonData = {
-			Button = button
-		}
-		group:AddButton(button, button.MasqueButtonData, "Action")
+		button.MasqueButtonData = { Button = button }
+		self.bar.MasqueGroup:AddButton(button, button.MasqueButtonData, "Action")
 	end
-
 	return button
 end
 
 function StanceBar:ApplyConfig(config)
 	ButtonBar.ApplyConfig(self, config)
-
 	if not self.config.position.x then
 		self:ClearSetPoint("CENTER", -55, -10)
 		self:SavePosition()
 	end
-
 	self:UpdateStanceButtons()
 	self:ForAll("ApplyStyle", self.config.style)
 end
 
 StanceBar.button_width = 30
 StanceBar.button_height = 30
+
 function StanceBar:UpdateStanceButtons()
 	local buttons = self.buttons or {}
-
-	local num_stances = GetNumShapeshiftForms()
-
-	local updateBindings = (num_stances > #buttons)
-
-	for i = (#buttons+1), num_stances do
+	local numStances = GetNumShapeshiftForms()
+	local updateBindings = numStances > #buttons
+	for i = #buttons + 1, numStances do
 		buttons[i] = StanceBarMod:CreateStanceButton(i)
 	end
-
-	for i = 1, num_stances do
+	for i = 1, numStances do
 		buttons[i]:Show()
 		buttons[i]:Update()
 	end
-
-	for i = num_stances+1, #buttons do
+	for i = numStances + 1, #buttons do
 		buttons[i]:Hide()
 	end
-
-	self.numbuttons = num_stances
-	StanceBarMod.button_count = num_stances
+	self.numbuttons = numStances
+	StanceBarMod.button_count = numStances
 	if StanceBarMod.optionobject then
-		StanceBarMod.optionobject.table.general.args.rows.max = num_stances
+		StanceBarMod.optionobject.table.general.args.rows.max = max(numStances, 1)
 	end
-
 	self.buttons = buttons
-
 	self:UpdateButtonLayout()
-	if updateBindings then
-		StanceBarMod:ReassignBindings()
-	end
-	self.disabled = (GetNumShapeshiftForms() == 0) and true or nil
-
-	-- need to re-set clickthrough after creating new buttons
+	if updateBindings then StanceBarMod:ReassignBindings() end
+	self.disabled = numStances == 0 and true or nil
 	self:SetClickThrough()
 end
 
-function StanceBar:OnEvent(event, ...)
+function StanceBar:OnEvent(event)
 	if event == "UPDATE_SHAPESHIFT_COOLDOWN" then
 		self:ForAll("Update")
 	elseif event == "PLAYER_REGEN_ENABLED" then
@@ -275,12 +202,10 @@ function StanceBar:OnEvent(event, ...)
 			self.updateStateOnCombatLeave = nil
 			self:UpdateStanceButtons()
 		end
+	elseif InCombatLockdown() then
+		self.updateStateOnCombatLeave = true
+		self:ForAll("Update")
 	else
-		if InCombatLockdown() then
-			self.updateStateOnCombatLeave = true
-			self:ForAll("Update")
-		else
-			self:UpdateStanceButtons()
-		end
+		self:UpdateStanceButtons()
 	end
 end
