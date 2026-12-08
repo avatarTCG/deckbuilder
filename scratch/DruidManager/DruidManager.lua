@@ -4,6 +4,7 @@ local BUTTON_SIZE = 45
 local BUTTON_GAP = 4
 local BAR_PADDING = 8
 local DRAG_HANDLE_HEIGHT = 10
+local ACTION_PAGE = 11
 
 DruidManager = DruidManager or {}
 
@@ -23,8 +24,6 @@ local function CreateActionBar()
     bar:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     bar:SetFrameStrata("MEDIUM")
 
-    -- Keep a narrow, dedicated drag area so clicks on action buttons are never
-    -- consumed by the movable bar frame.
     bar:EnableMouse(true)
     bar:SetMovable(true)
     bar:RegisterForDrag("LeftButton")
@@ -37,9 +36,6 @@ local function CreateActionBar()
 
     local buttons = {}
     for slot = 1, BUTTON_COUNT do
-        -- Use Blizzard's action-bar button template, not a decorative icon and
-        -- a bare secure button. The template supplies action-slot calculation,
-        -- secure click handling, cooldowns, tooltips, and drag/drop behavior.
         local button = CreateFrame(
             "CheckButton",
             "DruidManagerActionButton" .. slot,
@@ -47,6 +43,7 @@ local function CreateActionBar()
             "ActionBarButtonTemplate"
         )
         button:SetID(slot)
+        button:SetAttribute("actionpage", ACTION_PAGE)
         button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
         button:SetPoint(
             "BOTTOMLEFT",
@@ -55,17 +52,13 @@ local function CreateActionBar()
             BAR_PADDING + (slot - 1) * (BUTTON_SIZE + BUTTON_GAP),
             BAR_PADDING
         )
-
-        -- The template initializes while the button ID is still zero. Refresh
-        -- once the ID is assigned so its icon and action state use this slot.
         button:UpdateAction(true)
         buttons[slot] = button
     end
 
-    -- Expose the button list for future addon features and keep a reference to
-    -- the frame so reloads or later settings can find the bar.
     DruidManager.buttons = buttons
     DruidManager.actionBar = bar
+    DruidManager.actionPage = ACTION_PAGE
     bar:Show()
 end
 
