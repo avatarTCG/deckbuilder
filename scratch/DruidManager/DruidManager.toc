@@ -1,0 +1,5 @@
+## Interface: 11200
+## Title: DruidManager
+## Notes: Centered action bar for DruidManager
+
+DruidManager.lua
