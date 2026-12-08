@@ -5,6 +5,7 @@ local BUTTON_GAP = 4
 local BAR_PADDING = 8
 local DRAG_HANDLE_HEIGHT = 10
 local ACTION_PAGE = 11
+local BEAR_FORM_STANCE = 1
 
 DruidManager = DruidManager or {}
 
@@ -59,7 +60,10 @@ local function CreateActionBar()
     DruidManager.buttons = buttons
     DruidManager.actionBar = bar
     DruidManager.actionPage = ACTION_PAGE
-    bar:Show()
+
+    -- Use a secure visibility driver so the bar also hides and shows correctly
+    -- during combat. Bear Form is stance 1 for the Druid shapeshift bar.
+    RegisterStateDriver(bar, "visibility", "[form:" .. BEAR_FORM_STANCE .. "] show; hide")
 end
 
 local loader = CreateFrame("Frame")
