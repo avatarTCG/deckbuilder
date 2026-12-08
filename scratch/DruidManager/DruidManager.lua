@@ -1,21 +1,11 @@
 local ADDON_NAME = ...
 local BUTTON_COUNT = 12
-local BUTTON_SIZE = 36
+local BUTTON_SIZE = 45
 local BUTTON_GAP = 4
-local BAR_PADDING = 10
+local BAR_PADDING = 8
+local DRAG_HANDLE_HEIGHT = 10
 
 DruidManager = DruidManager or {}
-
-local function UpdateButton(button)
-    local texture = GetActionTexture(button.actionSlot)
-    if texture then
-        button.icon:SetTexture(texture)
-        button.icon:SetAlpha(1)
-    else
-        button.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
-        button.icon:SetAlpha(0.35)
-    end
-end
 
 local function CreateActionBar()
     if DruidManager.actionBar then
@@ -26,74 +16,62 @@ local function CreateActionBar()
     local barWidth = BUTTON_COUNT * BUTTON_SIZE
         + (BUTTON_COUNT - 1) * BUTTON_GAP
         + BAR_PADDING * 2
-    local barHeight = BUTTON_SIZE + BAR_PADDING * 2
+    local barHeight = BUTTON_SIZE + BAR_PADDING * 2 + DRAG_HANDLE_HEIGHT
 
     local bar = CreateFrame("Frame", "DruidManagerActionBar", UIParent)
     bar:SetSize(barWidth, barHeight)
     bar:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     bar:SetFrameStrata("MEDIUM")
 
-    -- Use textures rather than SetBackdrop so the bar remains visible on clients
-    -- where the frame backdrop API is unavailable.
     local background = bar:CreateTexture(nil, "BACKGROUND")
     background:SetAllPoints(bar)
     background:SetTexture("Interface\\Buttons\\WHITE8X8")
     background:SetVertexColor(0.04, 0.04, 0.04, 0.9)
 
+    -- Keep a narrow, dedicated drag area so clicks on action buttons are never
+    -- consumed by the movable bar frame.
+    bar:EnableMouse(true)
+    bar:SetMovable(true)
+    bar:RegisterForDrag("LeftButton")
+    bar:SetScript("OnDragStart", bar.StartMoving)
+    bar:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self:ClearAllPoints()
+        self:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end)
+
     local buttons = {}
     for slot = 1, BUTTON_COUNT do
+        -- Use Blizzard's action-bar button template, not a decorative icon and
+        -- a bare secure button. The template supplies action-slot calculation,
+        -- secure click handling, cooldowns, tooltips, and drag/drop behavior.
         local button = CreateFrame(
-            "Button",
+            "CheckButton",
             "DruidManagerActionButton" .. slot,
             bar,
-            "SecureActionButtonTemplate"
+            "ActionBarButtonTemplate"
         )
-        button.actionSlot = slot
+        button:SetID(slot)
         button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
         button:SetPoint(
-            "LEFT",
+            "BOTTOMLEFT",
             bar,
-            "LEFT",
+            "BOTTOMLEFT",
             BAR_PADDING + (slot - 1) * (BUTTON_SIZE + BUTTON_GAP),
-            0
+            BAR_PADDING
         )
-        button:SetAttribute("type", "action")
-        button:SetAttribute("action", slot)
-        button:RegisterForClicks("AnyUp")
 
-        local buttonBackground = button:CreateTexture(nil, "BACKGROUND")
-        buttonBackground:SetAllPoints(button)
-        buttonBackground:SetTexture("Interface\\Buttons\\WHITE8X8")
-        buttonBackground:SetVertexColor(0.18, 0.18, 0.18, 1)
-
-        local icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
-        icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
-        button.icon = icon
-
-        UpdateButton(button)
+        -- The template initializes while the button ID is still zero. Refresh
+        -- once the ID is assigned so its icon and action state use this slot.
+        button:UpdateAction(true)
         buttons[slot] = button
     end
 
-    bar:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
-    bar:SetScript("OnEvent", function(_, _, changedSlot)
-        if changedSlot and buttons[changedSlot] then
-            UpdateButton(buttons[changedSlot])
-        else
-            for _, button in ipairs(buttons) do
-                UpdateButton(button)
-            end
-        end
-    end)
-
-    bar:SetMovable(true)
-    bar:RegisterForDrag("LeftButton")
-    bar:EnableMouse(true)
-    bar:SetScript("OnDragStart", bar.StartMoving)
-    bar:SetScript("OnDragStop", bar.StopMovingOrSizing)
-    bar:Show()
-
+    -- Expose the button list for future addon features and keep a reference to
+    -- the frame so reloads or later settings can find the bar.
+    DruidManager.buttons = buttons
     DruidManager.actionBar = bar
+    bar:Show()
 end
 
 local loader = CreateFrame("Frame")
