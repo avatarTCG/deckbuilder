@@ -23,11 +23,6 @@ local function CreateActionBar()
     bar:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     bar:SetFrameStrata("MEDIUM")
 
-    local background = bar:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints(bar)
-    background:SetTexture("Interface\\Buttons\\WHITE8X8")
-    background:SetVertexColor(0.04, 0.04, 0.04, 0.9)
-
     -- Keep a narrow, dedicated drag area so clicks on action buttons are never
     -- consumed by the movable bar frame.
     bar:EnableMouse(true)
