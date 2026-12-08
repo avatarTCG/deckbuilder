@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 16001
 ## Title: DruidManager
 ## Notes: Centered action bar for DruidManager
 
