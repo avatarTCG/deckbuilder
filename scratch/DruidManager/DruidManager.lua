@@ -1,5 +1,5 @@
 --[[
-	Copyright (c) 2009-2017, Hendrik "Nevcairiel" Leppkes < h.leppkes at gmail dot com >
+	Copyright (c) 2009-2017, Hendrik "Nevcairiel" Leppkes
 	All rights reserved.
 ]]
 local _, DruidManager = ...
@@ -7,10 +7,6 @@ DruidManager = LibStub("AceAddon-3.0"):NewAddon(DruidManager, "DruidManager", "A
 _G.DruidManager = DruidManager
 
 local L = LibStub("AceLocale-3.0"):GetLocale("DruidManager")
-
-local LDB = LibStub("LibDataBroker-1.1", true)
-local LDBIcon = LibStub("LibDBIcon-1.0", true)
-local LibDualSpec = (not DruidManager.GameType.ClassicEra) and LibStub("LibDualSpec-1.0", true)
 
 local defaults = {
 	profile = {
@@ -21,97 +17,34 @@ local defaults = {
 		selfcastmodifier = true,
 		focuscastmodifier = true,
 		selfcastrightclick = false,
+		spelling = true,
 		snapping = true,
-		blizzardVehicle = false,
-		flyoutBackground = true,
-		spellCastVFX = true,
-		minimapIcon = {},
 		mouseovermod = "NONE"
 	}
 }
 
 DruidManager.CONFIG_VERSION = 3
 
-local createLDBLauncher
-
 function DruidManager:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("DruidManagerDB", defaults)
-	self.db.RegisterCallback(self, "OnNewProfile", "InitializeProfile")
 	self.db.RegisterCallback(self, "OnProfileChanged", "UpdateModuleConfigs")
 	self.db.RegisterCallback(self, "OnProfileCopied", "UpdateModuleConfigs")
 	self.db.RegisterCallback(self, "OnProfileReset", "UpdateModuleConfigs")
 
-	if LibDualSpec then
-		LibDualSpec:EnhanceDatabase(DruidManager.db, "DruidManager")
-	end
-
 	self:SetupOptions()
-
 	self.Locked = true
 	self:RegisterEvent("PLAYER_REGEN_DISABLED", "CombatLockdown")
 
-	self:HideBlizzard()
-	self:RegisterPetBattleDriver()
-	self:UpdateBlizzardVehicle()
-
-	-- fix the strata of the QueueStatusFrame, otherwise it overlaps our bars
-	if QueueStatusFrame then -- classic doesn't have this
-		QueueStatusFrame:SetParent(UIParent)
-	end
-
-	if LDB then
-		createLDBLauncher()
-	end
-
 	BINDING_HEADER_DruidManager = "DruidManager"
-	BINDING_NAME_BTTOGGLEACTIONBARLOCK = BINDING_NAME_TOGGLEACTIONBARLOCK
-	local ActionBarsMod = DruidManager:GetModule("ActionBars")
-	for _, i in ipairs(ActionBarsMod.LIST_ACTIONBARS) do
-		local name = ActionBarsMod:GetBarName(i)
-		_G[("BINDING_HEADER_BT4BLANK%d"):format(i)] = name
-		for k=1,12 do
-			_G[("BINDING_NAME_CLICK BT4Button%d:Keybind"):format(((i-1)*12)+k)] = ("%s %s"):format(name, L["Button %s"]:format(k))
-		end
-	end
-	BINDING_HEADER_BT4PET = L["Pet Bar"]
 	BINDING_HEADER_BT4STANCE = L["Stance Bar"]
-	for k=1,10 do
-		_G[("BINDING_NAME_CLICK BT4PetButton%d:LeftButton"):format(k)] = ("%s %s"):format(L["Pet Bar"], L["Button %s"]:format(k))
+	for k = 1, 10 do
 		_G[("BINDING_NAME_CLICK BT4StanceButton%d:LeftButton"):format(k)] = ("%s %s"):format(L["Stance Bar"], L["Button %s"]:format(k))
 	end
 
 	if EditModeManagerFrame then
 		EventRegistry:RegisterCallback("EditMode.Enter", function() self:Unlock(true) end)
 		EventRegistry:RegisterCallback("EditMode.Exit", function() self:Lock() end)
-
-		if EditModeManagerFrame.EnableSnapCheckButton then
-			self:SecureHook(EditModeManagerFrame.EnableSnapCheckButton, "OnCheckButtonClick", "UpdateSnapFromEditMode")
-			self:SecureHook(EditModeManagerFrame.EnableSnapCheckButton, "SetControlChecked", "UpdateSnapFromEditMode")
-		end
 	end
-
-	if AutoCastOverlayManager and AutoCastOverlayManagerMixin then
-		BT4AutoCastOverlayManager = CreateFrame("Frame")
-		Mixin(BT4AutoCastOverlayManager, AutoCastOverlayManagerMixin)
-
-		BT4AutoCastOverlayManager:OnLoad()
-		BT4AutoCastOverlayManager:SetScript("OnUpdate", BT4AutoCastOverlayManager.OnUpdate)
-	end
-end
-
-function DruidManager:InitializeProfile()
-	local PresetMod = self:GetModule("Presets")
-	if not self.finishedLoading then
-		PresetMod.applyBlizzardOnEnable = true
-	else
-		PresetMod:ResetProfile("DEFAULT")
-	end
-end
-
-function DruidManager:RegisterDefaultsKey(key, subdefaults)
-	defaults.profile[key] = subdefaults
-
-	self.db:RegisterDefaults(defaults)
 end
 
 function DruidManager:UpdateModuleConfigs()
@@ -121,92 +54,15 @@ function DruidManager:UpdateModuleConfigs()
 		unlock = true
 	end
 
-	for k,v in LibStub("AceAddon-3.0"):IterateModulesOfAddon(self) do
+	for k, v in LibStub("AceAddon-3.0"):IterateModulesOfAddon(self) do
 		v:ToggleModule()
 		if v:IsEnabled() and type(v.ApplyConfig) == "function" then
 			v:ApplyConfig()
 		end
 	end
-	if LDB and LDBIcon then
-		LDBIcon:Refresh("DruidManager", DruidManager.db.profile.minimapIcon)
-	end
-
-	self:UpdateBlizzardVehicle()
 
 	if unlock then
 		self:Unlock()
-	end
-end
-
-function DruidManager:RegisterPetBattleDriver()
-	if not self.petBattleController then
-		self.petBattleController = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
-		self.petBattleController:SetAttribute("_onstate-petbattle", [[
-			if newstate == "petbattle" then
-				for i=1,6 do
-					local button, vbutton = ("CLICK BT4Button%d:Keybind"):format(i), ("ACTIONBUTTON%d"):format(i)
-					for k=1,select("#", GetBindingKey(button)) do
-						local key = select(k, GetBindingKey(button))
-						self:SetBinding(true, key, vbutton)
-					end
-					-- do the same for the default UIs bindings
-					for k=1,select("#", GetBindingKey(vbutton)) do
-						local key = select(k, GetBindingKey(vbutton))
-						self:SetBinding(true, key, vbutton)
-					end
-				end
-			else
-				self:ClearBindings()
-			end
-		]])
-		RegisterStateDriver(self.petBattleController, "petbattle", "[petbattle]petbattle;nopetbattle")
-	end
-end
-
-function DruidManager:UpdateBlizzardVehicle()
-	if not OverrideActionBar then return end -- classic doesn't have this
-	if self.db.profile.blizzardVehicle then
-		--MainMenuBar:SetParent(UIParent)
-		OverrideActionBar:SetParent(UIParent)
-		if ActionBarController_GetCurrentActionBarState() ~= LE_ACTIONBAR_STATE_OVERRIDE then
-			OverrideActionBar:Hide()
-		end
-		if not self.vehicleController then
-			self.vehicleController = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
-			self.vehicleController:SetFrameRef("overrideActionBar", OverrideActionBar)
-			self.vehicleController:SetAttribute("_onstate-vehicle", [[
-				if newstate == "override" then
-					local f = self:GetFrameRef("overrideActionBar")
-					if (f:GetAttribute("actionpage") or 0) > 10 then
-						newstate = "vehicle"
-					end
-				end
-				if newstate == "vehicle" then
-					for i=1,6 do
-						local button, vbutton = ("CLICK BT4Button%d:Keybind"):format(i), ("OverrideActionBarButton%d"):format(i)
-						for k=1,select("#", GetBindingKey(button)) do
-							local key = select(k, GetBindingKey(button))
-							self:SetBindingClick(true, key, vbutton)
-						end
-						-- do the same for the default UIs bindings
-						button = ("ACTIONBUTTON%d"):format(i)
-						for k=1,select("#", GetBindingKey(button)) do
-							local key = select(k, GetBindingKey(button))
-							self:SetBindingClick(true, key, vbutton)
-						end
-					end
-				else
-					self:ClearBindings()
-				end
-			]])
-		end
-		RegisterStateDriver(self.vehicleController, "vehicle", "[overridebar]override;[vehicleui]vehicle;novehicle")
-	else
-		--MainMenuBar:SetParent(self.UIHider)
-		OverrideActionBar:SetParent(self.UIHider)
-		if self.vehicleController then
-			UnregisterStateDriver(self.vehicleController, "vehicle")
-		end
 	end
 end
 
@@ -224,6 +80,7 @@ function DruidManager:ToggleLock()
 end
 
 local getSnap, setSnap
+
 do
 	function getSnap()
 		return DruidManager.db.profile.snapping
@@ -244,28 +101,24 @@ function DruidManager:ShowUnlockDialog()
 		f:EnableMouse(true)
 		f:SetMovable(true)
 		f:SetClampedToScreen(true)
-		f:SetWidth(360)
-		f:SetHeight(110)
-		f:SetBackdrop{
-			bgFile="Interface\\DialogFrame\\UI-DialogBox-Background" ,
-			edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",
-			tile = true,
-			insets = {left = 11, right = 12, top = 12, bottom = 11},
-			tileSize = 32,
-			edgeSize = 32,
-		}
+		f:SetSize(360, 110)
 		f:SetPoint("TOP", 0, -50)
 		f:Hide()
-		f:SetScript('OnShow', function() PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end)
-		f:SetScript('OnHide', function() PlaySound(SOUNDKIT.GS_TITLE_OPTION_EXIT) end)
-
-		f:RegisterForDrag('LeftButton')
-		f:SetScript('OnDragStart', function(frame) frame:StartMoving() end)
-		f:SetScript('OnDragStop', function(frame) frame:StopMovingOrSizing() end)
+		f:SetBackdrop({
+			bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+			edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+			tile = true,
+			insets = { left = 11, right = 12, top = 12, bottom = 11 },
+			tileSize = 32,
+			edgeSize = 32,
+		})
+		f:RegisterForDrag("LeftButton")
+		f:SetScript("OnDragStart", function(frame) frame:StartMoving() end)
+		f:SetScript("OnDragStop", function(frame) frame:StopMovingOrSizing() end)
 
 		local header = f:CreateTexture(nil, "ARTWORK")
 		header:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header")
-		header:SetWidth(256); header:SetHeight(64)
+		header:SetSize(256, 64)
 		header:SetPoint("TOP", 0, 12)
 
 		local title = f:CreateFontString("ARTWORK")
@@ -283,26 +136,14 @@ function DruidManager:ShowUnlockDialog()
 
 		local snapping = CreateFrame("CheckButton", "DruidManagerSnapping", f, "UICheckButtonTemplate")
 		_G[snapping:GetName() .. "Text"]:SetText(L["Bar Snapping"])
-
-		snapping:SetScript("OnShow", function(frame)
-			frame:SetChecked(getSnap())
-		end)
-
-		snapping:SetScript("OnClick", function(frame)
-			setSnap(frame:GetChecked())
-		end)
-
-		local lockBars = CreateFrame("CheckButton", "DruidManagerDialogLock", f, "UIPanelButtonTemplate")
-		lockBars:SetWidth(150)
-		_G[lockBars:GetName() .. "Text"]:SetText(L["Lock"])
-
-		lockBars:SetScript("OnClick", function()
-			DruidManager:Lock()
-			LibStub("AceConfigRegistry-3.0"):NotifyChange("DruidManager")
-		end)
-
-		--position buttons
+		snapping:SetScript("OnShow", function(frame) frame:SetChecked(getSnap()) end)
+		snapping:SetScript("OnClick", function(frame) setSnap(frame:GetChecked()) end)
 		snapping:SetPoint("BOTTOMLEFT", 14, 10)
+
+		local lockBars = CreateFrame("Button", "DruidManagerDialogLock", f, "UIPanelButtonTemplate")
+		lockBars:SetSize(150, 22)
+		_G[lockBars:GetName() .. "Text"]:SetText(L["Lock"])
+		lockBars:SetScript("OnClick", function() DruidManager:Lock() end)
 		lockBars:SetPoint("BOTTOMRIGHT", -14, 14)
 
 		self.unlock_dialog = f
@@ -318,14 +159,11 @@ end
 
 function DruidManager:Unlock(fromEditMode)
 	if InCombatLockdown() then return end
-
 	if self.Locked then
 		self.Locked = false
 		DruidManager.Bar:ForAll("Unlock")
 		if not fromEditMode then
 			self:ShowUnlockDialog()
-		else
-			self:UpdateSnapFromEditMode()
 		end
 	end
 end
@@ -338,27 +176,11 @@ function DruidManager:Lock()
 	end
 end
 
-function DruidManager:UpdateSnapFromEditMode()
-	if EditModeManagerFrame and EditModeManagerFrame.EnableSnapCheckButton then
-		setSnap(EditModeManagerFrame.EnableSnapCheckButton:IsControlChecked())
-	end
-end
-
 DruidManager.Util = {}
-function DruidManager.Util:PurgeKey(t, k)
-	t[k] = nil
-	local c = 42
-	repeat
-		if t[c] == nil then
-			t[c] = nil
-		end
-		c = c + 1
-	until issecurevariable(t, k)
-end
 
 function DruidManager.Util:Merge(target, source)
 	if type(target) ~= "table" then target = {} end
-	for k,v in pairs(source) do
+	for k, v in pairs(source) do
 		if type(v) == "table" then
 			target[k] = self:Merge(target[k], v)
 		elseif target[k] == nil then
@@ -369,6 +191,7 @@ function DruidManager.Util:Merge(target, source)
 end
 
 DruidManager.modulePrototype = {}
+
 function DruidManager.modulePrototype:ToggleModule(info, value)
 	if value ~= nil then
 		self.db.profile.enabled = value
@@ -390,46 +213,9 @@ end
 
 function DruidManager.modulePrototype:OnDisable()
 	if not self.bar then return end
-	-- assign new config table
 	self.bar.config = self.db.profile
 	self.bar:Disable()
 	self:ToggleOptions()
 end
 
 DruidManager:SetDefaultModulePrototype(DruidManager.modulePrototype)
-
-function createLDBLauncher()
-	local L_BT_LEFT = L["|cffffff00Click|r to toggle bar lock"]
-	local L_BT_RIGHT = L["|cffffff00Right-click|r to open the options menu"]
-
-	local LDBObj = LibStub("LibDataBroker-1.1"):NewDataObject("DruidManager", {
-		type = "launcher",
-		label = "DruidManager",
-		OnClick = function(_, msg)
-			if msg == "LeftButton" then
-				if DruidManager.Locked then
-					DruidManager["Unlock"](DruidManager)
-				else
-					DruidManager["Lock"](DruidManager)
-				end
-			elseif msg == "RightButton" then
-				if LibStub("AceConfigDialog-3.0").OpenFrames["DruidManager"] then
-					LibStub("AceConfigDialog-3.0"):Close("DruidManager")
-				else
-					LibStub("AceConfigDialog-3.0"):Open("DruidManager")
-				end
-			end
-		end,
-		icon = "Interface\\Icons\\INV_Drink_05",
-		OnTooltipShow = function(tooltip)
-			if not tooltip or not tooltip.AddLine then return end
-			tooltip:AddLine("DruidManager")
-			tooltip:AddLine(L_BT_LEFT)
-			tooltip:AddLine(L_BT_RIGHT)
-		end,
-	})
-
-	if LDBIcon then
-		LDBIcon:Register("DruidManager", LDBObj, DruidManager.db.profile.minimapIcon)
-	end
-end
